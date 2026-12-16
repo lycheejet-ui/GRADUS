@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.content.edit
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
@@ -62,12 +63,12 @@ object WeeklyReportReminder {
     }
 
     private fun save(context: Context, enabled: Boolean, dayOfWeek: Int, hour: Int, minute: Int) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putBoolean(KEY_ENABLED, enabled)
-            .putInt(KEY_DAY, dayOfWeek.coerceIn(1, 7))
-            .putInt(KEY_HOUR, hour.coerceIn(0, 23))
-            .putInt(KEY_MINUTE, minute.coerceIn(0, 59))
-            .apply()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
+            putBoolean(KEY_ENABLED, enabled)
+            putInt(KEY_DAY, dayOfWeek.coerceIn(1, 7))
+            putInt(KEY_HOUR, hour.coerceIn(0, 23))
+            putInt(KEY_MINUTE, minute.coerceIn(0, 59))
+        }
     }
 
     private fun schedule(context: Context, dayOfWeek: Int, hour: Int, minute: Int) {

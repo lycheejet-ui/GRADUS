@@ -41,8 +41,8 @@ fun GradusCard(
 @Composable
 fun SectionTitle(
     title: String,
-    detail: String? = null,
     modifier: Modifier = Modifier,
+    detail: String? = null,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),

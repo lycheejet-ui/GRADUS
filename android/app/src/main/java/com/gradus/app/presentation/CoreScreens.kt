@@ -66,7 +66,7 @@ fun HomeContent(vm: HomeViewModel, onWorkout: () -> Unit, onLibrary: () -> Unit,
             GradusCard(Modifier.weight(1f)) { Metric(level.level.toString(), "经验等级") }
             GradusCard(Modifier.weight(1f)) { Metric(state.totalXp.toString(), "累计 XP") }
         }
-        SectionTitle("训练模板", "全部")
+        SectionTitle("训练模板", detail = "全部")
         if (state.templates.isEmpty()) GradusCard {
             Text("建立你的第一个模板", fontWeight = FontWeight.SemiBold)
             OutlinedButton(onClick = onTemplates) { Text("创建模板") }
@@ -79,7 +79,7 @@ fun HomeContent(vm: HomeViewModel, onWorkout: () -> Unit, onLibrary: () -> Unit,
             }
         }
         TextButton(onClick = onTemplates) { Text("管理全部模板") }
-        SectionTitle("最近训练", "历史")
+        SectionTitle("最近训练", detail = "历史")
         if (state.history.isEmpty()) EmptyState("训练记录会显示在这里", "完成训练后可以回顾动作、组数和训练容量。")
         else state.history.take(3).forEach { WorkoutSummaryCard(it, state.profile.units) }
         OutlinedButton(onClick = onHistory, modifier = Modifier.fillMaxWidth()) { Text("打开训练历史") }

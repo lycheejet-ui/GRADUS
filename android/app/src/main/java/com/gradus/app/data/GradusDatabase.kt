@@ -20,11 +20,13 @@ interface ExerciseDao {
     @Query("SELECT COUNT(*) FROM exercises") suspend fun count(): Int
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertAll(exercises: List<ExerciseEntity>)
     @Insert suspend fun insert(exercise: ExerciseEntity)
+    @Query("DELETE FROM exercises") suspend fun clear()
     @Query("DELETE FROM exercises WHERE id = :id AND isCustom = 1") suspend fun deleteCustom(id: String)
 }
 
 @Dao
 interface FavoriteDao {
+    @Query("SELECT * FROM favorites ORDER BY createdAt, exerciseId") suspend fun getAll(): List<FavoriteEntity>
     @Query("SELECT exerciseId FROM favorites") fun observeIds(): Flow<List<String>>
     @Query("SELECT EXISTS(SELECT 1 FROM favorites WHERE exerciseId = :id)") suspend fun contains(id: String): Boolean
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun add(favorite: FavoriteEntity)
@@ -53,6 +55,7 @@ interface WorkoutDao {
     @Transaction
     @Query("SELECT * FROM workouts WHERE id = :id")
     suspend fun getWithDetails(id: String): WorkoutWithDetails?
+    @Query("DELETE FROM workouts") suspend fun clear()
     @Query("DELETE FROM workouts WHERE id = :id") suspend fun delete(id: String)
 }
 
@@ -84,6 +87,7 @@ interface TemplateDao {
     suspend fun getWithExercises(id: String): WorkoutTemplateWithExercises?
     @Insert suspend fun insert(template: WorkoutTemplateEntity)
     @Insert suspend fun insertParts(parts: List<TemplateExerciseEntity>)
+    @Query("DELETE FROM workout_templates") suspend fun clear()
     @Query("DELETE FROM workout_templates WHERE id = :id") suspend fun delete(id: String)
 }
 

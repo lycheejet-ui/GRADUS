@@ -160,7 +160,7 @@ class WorkoutRepositoryInstrumentedTest {
 
             assertFalse(jsonText.contains(secret))
             assertEquals(
-                setOf("format", "schemaVersion", "exportedAt", "profile", "exercises", "workouts", "templates", "xpTransactions", "achievements"),
+                setOf("format", "schemaVersion", "exportedAt", "profile", "exercises", "workouts", "templates", "favorites", "xpTransactions", "achievements"),
                 root.keys().asSequence().toSet(),
             )
             assertEquals(setOf("displayName", "goal", "weeklyTarget", "bodyWeightKg", "units", "darkTheme"), root.getJSONObject("profile").keys().asSequence().toSet())

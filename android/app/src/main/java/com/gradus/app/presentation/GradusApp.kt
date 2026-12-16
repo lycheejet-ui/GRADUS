@@ -105,7 +105,7 @@ fun GradusApp(repository: WorkoutRepository, startDestination: String = "home") 
             composable("insights") {
                 InsightsContent(viewModel(factory = factory), onCoachTask = { task -> nav.navigate("coach?task=${task.name}") })
             }
-            composable("profile") { ProfileContent(viewModel(factory = factory)) }
+            composable("profile") { ProfileContent(viewModel(factory = factory), viewModel(factory = factory)) }
         }
     }
 }

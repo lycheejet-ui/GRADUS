@@ -56,6 +56,11 @@ class HomeViewModel(private val repository: WorkoutRepository) : ViewModel() {
     fun deleteTemplate(id: String, onError: (String) -> Unit = {}) = viewModelScope.launch {
         runCatching { repository.deleteTemplate(id) }.onFailure { onError(it.message ?: "删除模板失败。") }
     }
+    fun deleteWorkout(id: String, onDeleted: () -> Unit, onError: (String) -> Unit) = viewModelScope.launch {
+        runCatching { repository.deleteWorkout(id) }
+            .onSuccess { onDeleted() }
+            .onFailure { onError(it.message ?: "删除训练失败。") }
+    }
 }
 
 data class LibraryState(
@@ -256,6 +261,7 @@ class GradusViewModelFactory(application: Application) : ViewModelProvider.Facto
         modelClass.isAssignableFrom(WorkoutViewModel::class.java) -> WorkoutViewModel(repository) as T
         modelClass.isAssignableFrom(InsightsViewModel::class.java) -> InsightsViewModel(repository) as T
         modelClass.isAssignableFrom(ProfileViewModel::class.java) -> ProfileViewModel(repository) as T
+        modelClass.isAssignableFrom(TrainingBackupViewModel::class.java) -> TrainingBackupViewModel(repository) as T
         else -> throw IllegalArgumentException("未知 ViewModel ${modelClass.name}")
     }
 }

@@ -1,6 +1,7 @@
 package com.gradus.app.ai
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -90,8 +91,11 @@ class AiCoachViewModel(
         try {
             withContext(Dispatchers.IO) {
                 if (apiKey.isNotBlank()) credentials.save(apiKey)
-                configPreferences.edit().putString("baseUrl", config.baseUrl.trim().trimEnd('/'))
-                    .putString("model", config.model.trim()).putString("providerName", config.providerName).apply()
+                configPreferences.edit {
+                    putString("baseUrl", config.baseUrl.trim().trimEnd('/'))
+                    putString("model", config.model.trim())
+                    putString("providerName", config.providerName)
+                }
             }
             _state.value = _state.value.copy(hasCredential = credentials.hasCredential(), notice = "设置已保存。API Key 由 Android Keystore 加密保护。")
         } catch (cancelled: CancellationException) {

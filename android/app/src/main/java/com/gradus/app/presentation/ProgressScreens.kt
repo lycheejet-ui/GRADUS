@@ -1,7 +1,5 @@
 package com.gradus.app.presentation
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,7 +17,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -33,8 +30,6 @@ import com.gradus.app.domain.isValidSet
 import com.gradus.app.domain.localDate
 import com.gradus.app.ui.theme.*
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -58,7 +53,7 @@ fun RanksContent(insights: InsightsViewModel, home: HomeViewModel) {
             Text("${level.currentLevelXp} / ${level.nextLevelXp} XP · 距下一级 ${level.nextLevelXp - level.currentLevelXp} XP", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         GradusCard {
-            SectionTitle("力量排名", "当前不可用")
+            SectionTitle("力量排名", detail = "当前不可用")
             Text("训练数据保存在本机。当前没有其他训练者的可比较数据，因此无法计算力量名次。个人最佳会显示你自己的力量进步。", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         GradusCard {
@@ -75,14 +70,14 @@ fun RanksContent(insights: InsightsViewModel, home: HomeViewModel) {
         if (data == null) GradusCard { EmptyState("正在整理训练记录", "载入个人最佳、连续训练和成就数据。") }
         else {
             GradusCard {
-                SectionTitle("连续训练", "来自已完成记录")
+                SectionTitle("连续训练", detail = "来自已完成记录")
                 Row(horizontalArrangement = Arrangement.spacedBy(GradusDimensions.gap)) {
                     Metric(data.currentStreak.toString(), "当前连续", Modifier.weight(1f)); Metric(data.bestStreak.toString(), "最长连续", Modifier.weight(1f)); Metric(data.completedWorkouts.size.toString(), "完成训练", Modifier.weight(1f))
                 }
                 Text("连续记录按训练日累积，允许中间休息两天。", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             GradusCard {
-                SectionTitle("个人最佳", "${data.personalRecords.size} 个动作")
+                SectionTitle("个人最佳", detail = "${data.personalRecords.size} 个动作")
                 if (data.personalRecords.isEmpty()) EmptyState("还没有个人最佳", "完成一组有效训练后，这里会显示估算 1RM。")
                 else data.personalRecords.take(8).forEachIndexed { index, row ->
                     if (index > 0) Divider()
@@ -93,7 +88,7 @@ fun RanksContent(insights: InsightsViewModel, home: HomeViewModel) {
                 }
             }
             GradusCard {
-                SectionTitle("成就", "${data.achievements.count { it.unlocked }} / ${data.achievements.size}")
+                SectionTitle("成就", detail = "${data.achievements.count { it.unlocked }} / ${data.achievements.size}")
                 data.achievements.forEachIndexed { index, achievement ->
                     if (index > 0) Divider()
                     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
@@ -118,7 +113,7 @@ fun InsightsContent(vm: InsightsViewModel, onCoachTask: (CoachTask) -> Unit = {}
         else {
             val recent = recentWorkouts(data.completedWorkouts)
             GradusCard {
-                SectionTitle("近七天训练量", "${recent.size} 次训练")
+                SectionTitle("近七天训练量", detail = "${recent.size} 次训练")
                 Text("${formatInteger(data.recentDailyVolumeKg.sum())} kg", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
                 VolumeChart(data.recentDailyVolumeKg)
                 Text("按已完成的有效组计算。", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -138,7 +133,7 @@ fun InsightsContent(vm: InsightsViewModel, onCoachTask: (CoachTask) -> Unit = {}
             if (report == null) GradusCard { EmptyState("正在整理训练趋势", "分析只使用本机已完成的训练记录。") }
             else {
                 GradusCard {
-                    SectionTitle("本周与上周同期", "${report.currentWeek.sessions} 次训练 · ${report.currentWeek.workingSets} 个训练组")
+                    SectionTitle("本周与上周同期", detail = "${report.currentWeek.sessions} 次训练 · ${report.currentWeek.workingSets} 个训练组")
                     Text("本周训练量 ${formatInteger(report.currentWeek.volumeKg)} kg", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                     Text("上周同期 ${report.comparablePreviousPeriod.sessions} 次训练 · ${report.comparablePreviousPeriod.workingSets} 个训练组 · ${formatInteger(report.comparablePreviousPeriod.volumeKg)} kg", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     val change = report.volumeChangePercent
@@ -152,7 +147,7 @@ fun InsightsContent(vm: InsightsViewModel, onCoachTask: (CoachTask) -> Unit = {}
                     OutlinedButton(onClick = { onCoachTask(CoachTask.POST_WORKOUT_REVIEW) }, modifier = Modifier.fillMaxWidth()) { Text("复盘最近一次训练") }
                 }
                 GradusCard {
-                    SectionTitle("近八周训练趋势", "本周为进行中区间")
+                    SectionTitle("近八周训练趋势", detail = "本周为进行中区间")
                     val maxVolume = report.recentWeeks.maxOfOrNull { it.volumeKg }?.coerceAtLeast(1.0) ?: 1.0
                     report.recentWeeks.forEach { week ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -180,7 +175,7 @@ fun InsightsContent(vm: InsightsViewModel, onCoachTask: (CoachTask) -> Unit = {}
                     OutlinedButton(onClick = { onCoachTask(CoachTask.TREND_ANALYSIS) }, modifier = Modifier.fillMaxWidth()) { Text("让 AI 分析长期趋势") }
                 }
                 GradusCard {
-                    SectionTitle("训练记录核对", "${report.anomalies.size} 条提示")
+                    SectionTitle("训练记录核对", detail = "${report.anomalies.size} 条提示")
                     if (report.anomalies.isEmpty()) EmptyState("暂未发现明显异常", "只有满足历史对比条件的记录才会提示核对。")
                     else report.anomalies.take(5).forEachIndexed { index, anomaly ->
                         if (index > 0) Divider()
@@ -201,42 +196,109 @@ fun InsightsContent(vm: InsightsViewModel, onCoachTask: (CoachTask) -> Unit = {}
 fun HistoryContent(vm: HomeViewModel, onBack: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     val units = if (state.profile.units == "lb") "lb" else "kg"
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     var expanded by remember { mutableStateOf(setOf<String>()) }
-    ProgressColumn {
-        Row(verticalAlignment = Alignment.CenterVertically) { TextButton(onClick = onBack) { Text("返回") }; Text("训练历史", style = MaterialTheme.typography.headlineMedium) }
-        if (state.history.isEmpty()) GradusCard { EmptyState("还没有训练记录", "完成一次有效训练后，动作与组数据会显示在这里。") }
-        else state.history.forEach { row ->
-            val id = row.workout.id; val open = id in expanded; val at = row.workout.completedAt ?: row.workout.startedAt; val volume = row.exerciseParts.sumOf { p -> p.sets.filter { s -> s.completedAt != null && isValidSet(s.weightKg, s.reps) }.sumOf { s -> s.weightKg * s.reps } }; val sets = row.exerciseParts.sumOf { p -> p.sets.count { s -> s.completedAt != null && isValidSet(s.weightKg, s.reps) } }
-            GradusCard(Modifier.clickable { expanded = if (open) expanded - id else expanded + id }) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Column(Modifier.weight(1f)) { Text(row.workout.title, style = MaterialTheme.typography.titleMedium); Text(dateText(at), color = MaterialTheme.colorScheme.onSurfaceVariant) }; Text(if (open) "收起" else "查看", color = MaterialTheme.colorScheme.primary) }
-                Row(horizontalArrangement = Arrangement.spacedBy(GradusDimensions.gap)) { Metric(row.exerciseParts.size.toString(), "动作"); Metric(sets.toString(), "有效组"); Metric("${formatInteger(userWeight(volume, units))} $units", "训练量") }
-                Text("用时 ${((at - row.workout.startedAt).coerceAtLeast(0) / 60000)} 分钟", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (open) { Divider(); row.exerciseParts.sortedBy { it.part.position }.forEach { part -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(part.exercise?.nameZh ?: "已删除动作"); part.sets.sortedBy { it.position }.forEach { set -> val valid = set.completedAt != null && isValidSet(set.weightKg, set.reps); val kind = when (set.kind) { "warmup" -> "热身组"; "failure" -> "力竭组"; else -> "工作组" }; Text("${set.position}. $kind  ${formatWeight(userWeight(set.weightKg, units))} $units × ${set.reps} 次 · ${if (valid) "已完成" else "未完成"}", color = if (valid) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant) } } } }
-                if (row.workout.notes.isNotBlank()) Text("备注：${row.workout.notes}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+    var pendingDeletion by remember { mutableStateOf<WorkoutWithDetails?>(null) }
+    var deleting by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize()) {
+        ProgressColumn {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onBack) { Text("返回") }
+                Text("训练历史", style = MaterialTheme.typography.headlineMedium)
+            }
+            if (state.history.isEmpty()) GradusCard {
+                EmptyState("还没有训练记录", "完成一次有效训练后，动作与组数据会显示在这里。")
+            }
+            else state.history.forEach { row ->
+                val id = row.workout.id
+                val open = id in expanded
+                val at = row.workout.completedAt ?: row.workout.startedAt
+                val validSets = row.exerciseParts.flatMap { it.sets }
+                    .filter { it.completedAt != null && isValidSet(it.weightKg, it.reps) }
+                val volume = validSets.sumOf { it.weightKg * it.reps }
+                GradusCard {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = GradusDimensions.minimumTouchTarget)
+                            .clickable { expanded = if (open) expanded - id else expanded + id },
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(row.workout.title, style = MaterialTheme.typography.titleMedium)
+                            Text(dateText(at), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text(if (open) "收起" else "查看", color = MaterialTheme.colorScheme.primary)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(GradusDimensions.gap)) {
+                        Metric(row.exerciseParts.size.toString(), "动作")
+                        Metric(validSets.size.toString(), "有效组")
+                        Metric("${formatInteger(userWeight(volume, units))} $units", "训练量")
+                    }
+                    Text("用时 ${((at - row.workout.startedAt).coerceAtLeast(0) / 60000)} 分钟", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (open) {
+                        HorizontalDivider()
+                        row.exerciseParts.sortedBy { it.part.position }.forEach { part ->
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(part.exercise?.nameZh ?: "已删除动作")
+                                part.sets.sortedBy { it.position }.forEach { set ->
+                                    val valid = set.completedAt != null && isValidSet(set.weightKg, set.reps)
+                                    val kind = when (set.kind) { "warmup" -> "热身组"; "failure" -> "力竭组"; else -> "工作组" }
+                                    Text(
+                                        "${set.position}. $kind  ${formatWeight(userWeight(set.weightKg, units))} $units × ${set.reps} 次 · ${if (valid) "已完成" else "未完成"}",
+                                        color = if (valid) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                        TextButton(
+                            onClick = { pendingDeletion = row },
+                            enabled = !deleting,
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        ) { Text("删除这次训练") }
+                    }
+                    if (row.workout.notes.isNotBlank()) Text("备注：${row.workout.notes}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+    }
+    pendingDeletion?.let { row ->
+        AlertDialog(
+            onDismissRequest = { if (!deleting) pendingDeletion = null },
+            title = { Text("删除这次训练？") },
+            text = { Text("将删除「${row.workout.title}」及其训练组和 XP，训练统计与成就会重新计算。此操作无法撤销，建议先导出备份。") },
+            confirmButton = {
+                TextButton(
+                    enabled = !deleting,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    onClick = {
+                        deleting = true
+                        vm.deleteWorkout(row.workout.id, onDeleted = {
+                            deleting = false
+                            pendingDeletion = null
+                            expanded = expanded - row.workout.id
+                            scope.launch { snackbar.showSnackbar("训练已删除，统计与成就已更新。") }
+                        }, onError = { message ->
+                            deleting = false
+                            pendingDeletion = null
+                            scope.launch { snackbar.showSnackbar(message) }
+                        })
+                    },
+                ) { Text(if (deleting) "正在删除…" else "确认删除") }
+            },
+            dismissButton = { TextButton(enabled = !deleting, onClick = { pendingDeletion = null }) { Text("取消") } },
+        )
     }
 }
 
 @Composable
-fun ProfileContent(vm: ProfileViewModel) {
+fun ProfileContent(vm: ProfileViewModel, backupVm: TrainingBackupViewModel) {
     val storedProfile by vm.profile.collectAsStateWithLifecycle()
     val profile = storedProfile ?: ProfileEntity()
-    val context = LocalContext.current; val scope = rememberCoroutineScope(); val snack = remember { SnackbarHostState() }
-    var name by remember { mutableStateOf(profile.displayName) }; var goal by remember { mutableStateOf(profile.goal) }; var target by remember { mutableStateOf(profile.weeklyTarget.coerceIn(2, 6)) }; var weight by remember { mutableStateOf("") }; var units by remember { mutableStateOf(if (profile.units == "lb") "lb" else "kg") }; var dark by remember { mutableStateOf(profile.darkTheme) }; var pending by remember { mutableStateOf<String?>(null) }; var exporting by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope(); val snack = remember { SnackbarHostState() }
+    var name by remember { mutableStateOf(profile.displayName) }; var goal by remember { mutableStateOf(profile.goal) }; var target by remember { mutableIntStateOf(profile.weeklyTarget.coerceIn(2, 6)) }; var weight by remember { mutableStateOf("") }; var units by remember { mutableStateOf(if (profile.units == "lb") "lb" else "kg") }; var dark by remember { mutableStateOf(profile.darkTheme) }
     LaunchedEffect(profile) { name = profile.displayName; goal = profile.goal; target = profile.weeklyTarget.coerceIn(2, 6); units = if (profile.units == "lb") "lb" else "kg"; weight = profile.bodyWeightKg?.let { formatWeight(userWeight(it, units)) }.orEmpty(); dark = profile.darkTheme }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri == null) { exporting = false; pending = null; scope.launch { snack.showSnackbar("已取消导出。") } }
-        else {
-            val json = pending
-            scope.launch {
-                val result = withContext(Dispatchers.IO) { runCatching { requireNotNull(json) { "导出内容已失效，请重试。" }.let { text -> context.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("无法打开所选文件。") } } }
-                exporting = false
-                pending = null
-                result.fold({ snack.showSnackbar("训练数据已保存为 JSON。") }, { snack.showSnackbar("保存失败：${it.message ?: "请重试。"}") })
-            }
-        }
-    }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(PaddingValues(GradusDimensions.page, 20.dp, GradusDimensions.page, 36.dp)), verticalArrangement = Arrangement.spacedBy(GradusDimensions.gap)) {
             PageHeading("PROFILE", "本机资料与数据")
@@ -251,11 +313,7 @@ fun ProfileContent(vm: ProfileViewModel) {
                 Button(onClick = { val n = name.trim(); val w = if (weight.isBlank()) null else weight.toDoubleOrNull(); val error = when { n.isBlank() -> "请填写称呼。"; weight.isNotBlank() && (w == null || !w.isFinite()) -> "体重需要是有效数字。"; w != null && (w <= 0 || w > (if (units == "lb") 1100 else 500)) -> "体重超出可保存范围。"; else -> null }; if (error != null) scope.launch { snack.showSnackbar(error) } else vm.save(profile.copy(displayName = n, goal = goal, weeklyTarget = target, bodyWeightKg = w?.let { if (units == "lb") it / 2.2046226218 else it }, units = units, darkTheme = dark), onSaved = { scope.launch { snack.showSnackbar("个人资料已保存。") } }, onError = { message -> scope.launch { snack.showSnackbar("保存失败：$message") } }) }, Modifier.fillMaxWidth().height(GradusDimensions.buttonHeight), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)) { Text("保存资料") }
             }
             WeeklyReportReminderSettings { message -> scope.launch { snack.showSnackbar(message) } }
-            GradusCard {
-                SectionTitle("隐私与数据")
-                Text("训练资料保存在此设备。导出会打开 Android 文件保存界面，你可以选择保存位置。", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedButton(enabled = !exporting, onClick = { exporting = true; vm.exportJson({ pending = it; launcher.launch("gradus-export-${LocalDate.now()}.json") }, { exporting = false; scope.launch { snack.showSnackbar("导出失败：$it") } }) }, modifier = Modifier.fillMaxWidth().height(GradusDimensions.buttonHeight)) { Text(if (exporting) "正在准备导出…" else "导出训练数据 JSON") }
-            }
+            TrainingBackupSettings(backupVm) { message -> scope.launch { snack.showSnackbar(message) } }
         }
         SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).padding(16.dp))
     }

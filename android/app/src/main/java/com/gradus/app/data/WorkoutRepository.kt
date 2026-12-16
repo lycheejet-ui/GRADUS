@@ -46,7 +46,7 @@ class WorkoutRepository(private val db: GradusDatabase) {
     val profile: Flow<ProfileEntity?> = db.profiles().observe()
     val xpTransactions: Flow<List<XpTransactionEntity>> = db.xp().observeAll()
 
-    suspend fun initialize() {
+    suspend fun initialize() = db.withTransaction {
         if (db.exercises().count() == 0) db.exercises().insertAll(ExerciseCatalog.builtIns)
         if (db.profiles().get() == null) db.profiles().save(ProfileEntity())
     }
@@ -232,6 +232,8 @@ class WorkoutRepository(private val db: GradusDatabase) {
     }
 
     suspend fun deleteWorkout(id: String) = db.withTransaction {
+        require(db.workouts().get(id)?.status == WorkoutEntity.STATUS_COMPLETED) { "只能删除已完成的训练。" }
+        val priorUnlocks = db.achievements().getAll().associate { it.id to it.unlockedAt }
         db.workouts().delete(id)
         db.achievements().clear()
         val rows = db.workouts().completedRows()
@@ -245,7 +247,7 @@ class WorkoutRepository(private val db: GradusDatabase) {
         val dates = details.mapNotNull { wd -> wd.workout.completedAt?.let { localDate(it, runCatching { ZoneId.of(wd.workout.timezoneId) }.getOrDefault(ZoneId.systemDefault())) } }
         val streak = streakSummary(dates, LocalDate.now())
         db.achievements().insertAll(achievementProgress(rows.size, prCount, volume, streak.best, allSets.count { (set, _) -> set.completedAt != null && isValidSet(set.weightKg, set.reps) })
-            .filter { it.unlocked }.map { UserAchievementEntity(it.id, System.currentTimeMillis()) })
+            .filter { it.unlocked }.map { UserAchievementEntity(it.id, priorUnlocks[it.id] ?: System.currentTimeMillis()) })
     }
 
     suspend fun progressSnapshot(now: Long = System.currentTimeMillis()): ProgressSnapshot {
@@ -281,7 +283,7 @@ class WorkoutRepository(private val db: GradusDatabase) {
             db.achievements().getAll().associate { it.id to it.unlockedAt }, dailyVolume)
     }
 
-    suspend fun exportJson(): String {
+    suspend fun exportJson(): String = db.withTransaction {
         val root = JSONObject().put("format", "GRADUS-JSON").put("schemaVersion", 1).put("exportedAt", Instant.now().toString())
         root.put("profile", db.profiles().get()?.toJson() ?: JSONObject())
         root.put("exercises", JSONArray().apply { db.exercises().getAll().forEach { put(it.toJson()) } })
@@ -289,20 +291,45 @@ class WorkoutRepository(private val db: GradusDatabase) {
             db.workouts().getHistory().forEach { put(it.toJson()) }
             db.workouts().getActive()?.let { active -> db.workouts().getWithDetails(active.id)?.let { put(it.toJson()) } }
         })
+        root.put("favorites", JSONArray().apply { db.favorites().getAll().forEach { put(JSONObject().put("exerciseId", it.exerciseId).put("createdAt", it.createdAt)) } })
         root.put("templates", JSONArray().apply { db.templates().getAllWithExercises().forEach { put(it.toJson()) } })
         root.put("xpTransactions", JSONArray().apply { db.xp().getAll().forEach { put(JSONObject().put("id", it.id).put("workoutId", it.workoutId).put("amount", it.amount).put("reason", it.reason).put("createdAt", it.createdAt)) } })
         root.put("achievements", JSONArray().apply { db.achievements().getAll().forEach { put(JSONObject().put("id", it.id).put("unlockedAt", it.unlockedAt)) } })
-        return root.toString(2)
+        root.toString(2)
+    }
+
+    /** Validation happens before the transaction; a failed restore leaves all existing rows intact. */
+    suspend fun restoreJson(json: String) {
+        val backup = TrainingBackupParser.parse(json)
+        db.withTransaction {
+            // Parent deletion cascades to sets, XP, template parts and favorites.
+            db.workouts().clear()
+            db.templates().clear()
+            db.exercises().clear()
+            db.achievements().clear()
+            db.exercises().insertAll(backup.exercises)
+            // Keep the current built-in library available when restoring an older catalog.
+            db.exercises().insertAll(ExerciseCatalog.builtIns)
+            backup.templates.forEach { db.templates().insert(it) }
+            db.templates().insertParts(backup.templateExercises)
+            backup.workouts.forEach { db.workouts().insert(it) }
+            backup.workoutExercises.forEach { db.workoutExercises().insert(it) }
+            backup.sets.forEach { db.workoutSets().insert(it) }
+            backup.favorites.forEach { db.favorites().add(it) }
+            backup.xpTransactions.forEach { db.xp().insert(it) }
+            db.achievements().insertAll(backup.achievements)
+            db.profiles().save(backup.profile)
+        }
     }
 }
 
 private fun ExerciseEntity.toJson() = JSONObject().put("id", id).put("englishName", englishName).put("nameZh", nameZh).put("muscle", muscle).put("equipment", equipment).put("aliases", aliases).put("isCustom", isCustom)
 private fun ProfileEntity.toJson() = JSONObject().put("displayName", displayName).put("goal", goal).put("weeklyTarget", weeklyTarget).put("bodyWeightKg", bodyWeightKg ?: JSONObject.NULL).put("units", units).put("darkTheme", darkTheme)
-private fun WorkoutWithDetails.toJson() = JSONObject().put("id", workout.id).put("title", workout.title).put("status", workout.status).put("startedAt", workout.startedAt).put("completedAt", workout.completedAt).put("templateId", workout.templateId ?: JSONObject.NULL).put("timezoneId", workout.timezoneId).put("notes", workout.notes).put("exercises", JSONArray().apply {
-    exerciseParts.forEach { part -> put(JSONObject().put("id", part.part.id).put("exerciseId", part.part.exerciseId).put("position", part.part.position).put("restSeconds", part.part.restSeconds).put("exerciseName", part.exercise?.nameZh ?: JSONObject.NULL).put("sets", JSONArray().apply {
-        part.sets.forEach { set -> put(JSONObject().put("id", set.id).put("position", set.position).put("weightKg", set.weightKg).put("reps", set.reps).put("kind", set.kind).put("rpe", set.rpe).put("rir", set.rir).put("completedAt", set.completedAt)) }
+private fun WorkoutWithDetails.toJson() = JSONObject().put("id", workout.id).put("title", workout.title).put("status", workout.status).put("startedAt", workout.startedAt).put("completedAt", workout.completedAt ?: JSONObject.NULL).put("templateId", workout.templateId ?: JSONObject.NULL).put("timezoneId", workout.timezoneId).put("notes", workout.notes).put("exercises", JSONArray().apply {
+    exerciseParts.sortedBy { it.part.position }.forEach { part -> put(JSONObject().put("id", part.part.id).put("exerciseId", part.part.exerciseId).put("position", part.part.position).put("restSeconds", part.part.restSeconds).put("exerciseName", part.exercise?.nameZh ?: JSONObject.NULL).put("sets", JSONArray().apply {
+        part.sets.sortedBy { it.position }.forEach { set -> put(JSONObject().put("id", set.id).put("position", set.position).put("weightKg", set.weightKg).put("reps", set.reps).put("kind", set.kind).put("rpe", set.rpe ?: JSONObject.NULL).put("rir", set.rir ?: JSONObject.NULL).put("completedAt", set.completedAt ?: JSONObject.NULL)) }
     })) }
 })
 private fun WorkoutTemplateWithExercises.toJson() = JSONObject().put("id", template.id).put("name", template.name).put("createdAt", template.createdAt).put("updatedAt", template.updatedAt).put("exercises", JSONArray().apply {
-    exercises.forEach { part -> put(JSONObject().put("exerciseId", part.part.exerciseId).put("position", part.part.position).put("targetSets", part.part.targetSets).put("targetReps", part.part.targetReps).put("targetWeightKg", part.part.targetWeightKg).put("restSeconds", part.part.restSeconds)) }
+    exercises.sortedBy { it.part.position }.forEach { part -> put(JSONObject().put("id", part.part.id).put("exerciseId", part.part.exerciseId).put("position", part.part.position).put("targetSets", part.part.targetSets).put("targetReps", part.part.targetReps).put("targetWeightKg", part.part.targetWeightKg).put("restSeconds", part.part.restSeconds)) }
 })
