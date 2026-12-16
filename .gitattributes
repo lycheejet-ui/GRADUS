@@ -1,10 +1,14 @@
 # GitHub Linguist 语言统计规则
 #
 # 背景：Linguist 按字节占比决定仓库语言标签，与代码重要性无关。
-# research/ 存放从应用商店抓取的产品页面快照（16 个 HTML，约 9.2 MB），
-# pkg/screens-html/ 存放设计稿 HTML（29 个）。二者合计约 9.3 MB，
-# 是 Kotlin 源码（约 0.33 MB）的 28 倍，会把本仓库错误标注为 HTML 项目。
-# 以下规则将这两处排除出语言统计，使语言条如实反映应用源码构成。
+#
+# research/          产品调研素材（竞品截图、OCR 文本、商店评论 JSON）
+# pkg/screens-html/  设计稿 HTML（29 个）
+#
+# 这两处均非应用源码。research/ 早期含 16 个页面快照 HTML（约 9.2 MB），
+# 是 Kotlin 源码（约 0.33 MB）的 28 倍，曾导致本仓库被标注为 HTML 项目。
+# 快照已于 0.2.0 之后移出仓库，但设计稿 HTML 仍在，故保留以下规则，
+# 使语言条如实反映应用源码构成。
 
 research/** linguist-documentation
 pkg/screens-html/** linguist-documentation

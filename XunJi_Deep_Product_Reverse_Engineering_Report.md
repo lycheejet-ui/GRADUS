@@ -4194,22 +4194,28 @@ flowchart TD
 ## 20. 参考资料
 
 > 本章列出全部信息来源、抓取时间与可信度评级。所有引用均在正文中标注了证据等级。
+>
+> **归档说明**：标注「已归档」的 HTML 抓取快照原存于 `research/` 下，共 16 个、
+> 约 9.2 MB。这些快照的字节数为 Kotlin 源码的 28 倍，导致 GitHub 将本仓库
+> 误判为 HTML 项目，故已移出仓库、未纳入版本控制。截图、OCR 文本与结构化
+> JSON 数据仍保留在 `research/` 中，构成可核查的主要证据链。原始 HTML 快照
+> 若需复核，可依据上表 URL 重新抓取。
 
 ### 20.1 官方来源（`[官方]`）
 
 | # | 来源 | URL / 路径 | 抓取时间 | 内容 |
 |---|---|---|---|---|
 | 1 | App Store 应用元数据 | App Store Lookup API，ID 查询 `训记` | 2026-12-15 | 标题、描述、版本、评分、体积、更新日志 |
-| 2 | 训记官网首页 | `xunjiapp.cn`（`research/xunji/official_site.html`） | 2026-12-15 | 定位文案、功能卡、定价、备案信息 |
+| 2 | 训记官网首页 | `xunjiapp.cn`（`research/xunji/official_site.html`，已归档） | 2026-12-15 | 定位文案、功能卡、定价、备案信息 |
 | 3 | 训记官网付费页 | `research/xunji/screenshots/site_payments.jpg` | 2026-12-15 | ¥28/月、¥88 永久、五项 Pro 权益 |
 | 4 | 训记官网 i18n 脚本 | `research/xunji/site_app.js` | 2026-12-15 | 英文品牌名 SynFit、隐私政策 iframe 地址 |
-| 5 | Android 隐私政策 | `https://api.xunjiapp.cn/xunji_android_policy`（`research/xunji/android_policy.html`，39,143 字节） | 2026-12-15 | 生效日 2026-07-27、信息收集清单、华为 HealthKit、Garmin 4A、注销流程、安全机制 |
+| 5 | Android 隐私政策 | `https://api.xunjiapp.cn/xunji_android_policy`（`research/xunji/android_policy.html`，39,143 字节，已归档） | 2026-12-15 | 生效日 2026-07-27、信息收集清单、华为 HealthKit、Garmin 4A、注销流程、安全机制 |
 | 6 | App Store 应用截图 5 张 | `research/xunji/screenshots/appstore_01~05.png` | 2026-12-15 | 计划页、动作库、动作详情、统计、训练页 |
 | 7 | Google Play 应用截图 7 张 | `research/xunji/screenshots/gplay_01~07_conv.png` | 2026-12-15 | 训练页、动作详情、统计页、深色模式 |
 | 8 | 小米应用商店截图 5 张 | `research/xunji/screenshots/xiaomi_01~05_l1080.jpg` | 2026-12-15 | 训练页、动作库、官方计划、自动升重 |
 | 9 | 官网功能展示截图 | `research/xunji/screenshots/site_9371~9379.jpg` | 2026-12-15 | 训练、统计、饮食、月报 |
 | 10 | v8.00.006 更新日志 | App Store `releaseNotes` 字段 | 2026-12-12 | 组间有氧、TSA 模拟赛、肌群统计修复、食物搜索、多端同步 |
-| 11 | 小米应用商店页面 | `research/xunji/xiaomi.html` | 2026-12-15 | 版本 8.00.006、更新 2026-12-14、472 次评分 |
+| 11 | 小米应用商店页面 | `research/xunji/xiaomi.html`（已归档） | 2026-12-15 | 版本 8.00.006、更新 2026-12-14、472 次评分 |
 
 ### 20.2 独立数据来源（`[独立数据]`）
 
@@ -4240,7 +4246,7 @@ flowchart TD
 |---|---|---|---|---|
 | 19 | GitHub 项目 `nullptr0807/xunji-data` | `research/xunji/xunji_parse.py` | 中 | 训练文本导出格式解析器，揭示 `external_kg`/`per_side_external_kg`/`bodyweight`/`assist_kg`/`cardio` 五种负荷类型与有氧字段 |
 | 20 | 同上（肌群映射） | `research/xunji/xunji_muscle_groups.py` | 中 | 动作→肌群 `primary`/`secondary` 映射，含 chest/back/quads/hams/glutes 等 12 类 |
-| 21 | 开心电玩下载站 | `research/xunji/kxdw.html` | **低** | 早期使用说明（空训练、60s 默认间歇、模板、语音播报）；转载内容，不能作为官方原文 |
+| 21 | 开心电玩下载站 | `research/xunji/kxdw.html`（已归档） | **低** | 早期使用说明（空训练、60s 默认间歇、模板、语音播报）；转载内容，不能作为官方原文 |
 | 22 | 社区访谈转述 | 未获取原始全文 | **低-中** | 创始人「社区是健身 App 最不需要的功能」表述 |
 | 23 | 2021 年知乎等社区讨论 | 未直接抓取 | **低-中** | 早期批评（同步、Android 体验、功能堆叠） |
 
