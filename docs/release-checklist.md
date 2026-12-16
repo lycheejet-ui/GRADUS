@@ -139,7 +139,9 @@ MIT 许可证**不覆盖**这些资源。公开分发 APK 前必须二选一：
 - `[x]` `ARCHITECTURE.md` — 分层、数据模型、AI 数据流、风险、扩展指引
 - `[x]` `CHANGELOG.md` — `0.1.0` 变更记录
 - `[x]` `CONTRIBUTING.md` — 环境、命令、约定、AI 硬约束
-- `[x]` `LICENSE` — MIT，含适用范围说明
+- `[x]` `LICENSE` — 标准 MIT 文本（保持纯净，便于 GitHub / SPDX 正确识别）
+- `[x]` `NOTICE.md` — 许可范围说明：动作资源、研究资料、参考工程、第三方依赖均不在 MIT 覆盖内
+- `[x]` `.github/workflows/` — Android CI 与 PWA tests
 - `[x]` `docs/data-model.md` — 字段级数据模型
 - `[x]` `docs/ai-privacy.md` — 数据边界说明
 - `[x]` `docs/release-checklist.md` — 本文
