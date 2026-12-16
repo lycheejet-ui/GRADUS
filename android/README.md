@@ -7,7 +7,7 @@
 | 构建项 | 当前配置 |
 | --- | --- |
 | 应用 ID | `com.gradus.app` |
-| 版本 | `0.1.0`（`versionCode = 1`） |
+| 版本 | `0.2.0`（`versionCode = 2`） |
 | 最低 Android 版本 | API 24 |
 | 目标 SDK | API 37 |
 | 编译 SDK | API 37.1 |
@@ -34,7 +34,7 @@ AGP 9.4.1 已内置 Kotlin 支持，根 `build.gradle.kts` 只声明 `com.androi
 
 调试 APK 的标准输出位置为 `app/build/outputs/apk/debug/app-debug.apk`。单元测试报告位于 `app/build/reports/tests/testDebugUnitTest/`，Lint 报告位于 `app/build/reports/lint-results-debug.html`。
 
-2026-12-16 最终验证中，`testDebugUnitTest`（37 项）、`assembleDebug`、`assembleDebugAndroidTest` 和 `lintDebug` 全部通过。Lint 报告 0 个错误、9 个警告和 1 条提示，9 个警告均为依赖版本更新提示。模拟器上的 5 项 `connectedDebugAndroidTest` 全部通过，调试 APK 已安装启动。设备测试覆盖重复完成与 XP、空训练和自重组、删除与重新添加、Room 关闭重开持久化及凭证排除。
+2026-12-16 验证结果：`testDebugUnitTest`（63 项）、`assembleDebug`、`assembleDebugAndroidTest` 和 `lintDebug` 全部通过。Lint 报告 0 个错误、8 个警告，无提示：8 条全部是依赖与 Gradle 版本更新提示（1 条 AGP、4 条 `GradleDependency`、3 条 `NewerVersionAvailable`），无代码级警告。模拟器（`Medium_Phone_API_37.0`）上的 12 项 `connectedDebugAndroidTest` 全部通过，调试 APK 已安装启动；系统文件选择器中的导出、恢复摘要与取消流程已在模拟器检查。设备测试覆盖重复完成与 XP、空训练和自重组、删除与重新添加、Room 关闭重开持久化、凭证排除、备份往返整库替换、旧版备份兼容、损坏备份不改动现有数据、写入失败整体回滚、恢复后重开数据库仍持久，以及历史删除级联清理与拒绝删除进行中训练。单元测试包括备份解析 23 项、文件读取 3 项和原有业务规则。
 
 ## 功能范围
 
@@ -44,15 +44,15 @@ AGP 9.4.1 已内置 Kotlin 支持，根 `build.gradle.kts` 只声明 `com.androi
 
 洞察页显示近七天数据、本周与上周同期比较、近八周训练量趋势、周间动作表现和需要核对的异常记录。本地分析由 `domain/TrainingInsights.kt` 在设备上完成，不联网。每周提醒默认关闭，用户可在"我的"中选择日期和时间。
 
-个人资料保存目标、每周频率、可选体重、重量单位和外观。
+个人资料保存目标、每周频率、可选体重、重量单位和外观。训练历史支持展开查看并确认删除已完成训练；删除会同步移除关联组和 XP，重算统计与成就，仍达标的成就保留原 `unlockedAt`。历史训练编辑尚未实现。
 
 ## 源码结构
 
 | 源码目录 | 责任 |
 | --- | --- |
-| `app/src/main/java/com/gradus/app/data/` | Room 实体、DAO、内置动作目录与事务化训练操作 |
+| `app/src/main/java/com/gradus/app/data/` | Room 实体、DAO、内置动作目录、备份读取/校验与事务化训练操作 |
 | `app/src/main/java/com/gradus/app/domain/` | 有效组、容量、估算 1RM、XP、等级、连续训练、成就规则与本地洞察分析 |
-| `app/src/main/java/com/gradus/app/presentation/` | 页面、导航、页面状态与提醒设置 |
+| `app/src/main/java/com/gradus/app/presentation/` | 页面、导航、页面状态、备份预览/恢复与提醒设置 |
 | `app/src/main/java/com/gradus/app/ai/` | Provider、凭证、有界上下文构建、发送预览、回复解析与模板建议校验 |
 | `app/src/main/java/com/gradus/app/agent/` | WorkManager 每周提醒（只发通知，不读数据、不调 AI） |
 | `app/src/main/java/com/gradus/app/ui/theme/` | 颜色、字体、尺寸与通用组件 |
@@ -83,11 +83,15 @@ API Key 经 AES-GCM 加密存入 `noBackupFilesDir`，密钥留在 Android Keyst
 
 每周训练提醒通过 Android 后台任务在设备上运行，使用自续期的一次性任务以精确控制到"周几几点"，默认周日 20:00 且默认关闭。它只提示打开洞察页，不自动生成或发送周报，不读取训练记录。Android 13+ 需要 `POST_NOTIFICATIONS` 运行时权限。真实 DeepSeek 调用、其他服务兼容性和实际费用仍需持有效凭证验证。
 
-## 导出
+## 备份与恢复
 
-"我的"页面可通过 Android 文件保存界面导出 `GRADUS-JSON` v1，包含个人资料、动作、训练、模板、XP 与成就。导出不含 API Key 或 Provider 凭证。导出同时包含外观设置、训练关联模板 ID、动作休息时长、模板更新时间与目标重量。
+"我的"页面通过 Android 文件界面导出和读取 `GRADUS-JSON` v1。备份包含个人资料、动作目录、收藏、历史与进行中训练、模板、XP 和成就，包括外观、来源模板 ID、休息时长、模板动作 ID、目标值及可空字段。导出在 Room 事务中读取一致快照，不含 API Key、AI 服务配置或聊天内容。
 
-目前**没有** JSON 读取、恢复或导入功能，也没有与 PWA 的同步与格式互转。由于尚无恢复功能，当前导出不提供可恢复备份的保证。
+恢复接受最大 10 MB（10 MiB）的 UTF-8 JSON，先在本机校验格式、版本、类型、范围、唯一 ID、顺序和关联关系，再显示训练/模板/组/收藏/XP 数量。用户点击"确认替换并恢复"后，以单个 Room 事务替换本机训练、模板、收藏、经验、成就与个人资料，**采用覆盖恢复，不合并**。写入失败会回滚，原有数据保留。AI 服务设置、凭证和提醒设置不在恢复范围内。
+
+兼容旧版 Android v1 导出：缺少 `favorites` 按空收藏处理，可空字段允许缺失或 `null`，缺少模板动作 `id` 时生成新 ID。新导出补齐收藏、模板动作 ID 与显式 `null`。恢复会补入备份缺少的当前内置动作，已有同 ID 动作使用备份值。Room Schema 仍为 v1；本功能不替代数据库升级迁移。
+
+备份只用于 Android 版，尚不支持与 PWA 的同步或格式互转。完整格式、范围限制与恢复说明见 [Android 备份与恢复](../docs/android-backup.md)。
 
 ## 动作资源
 
@@ -97,6 +101,6 @@ API Key 经 AES-GCM 加密存入 `noBackupFilesDir`，密钥留在 Android Keyst
 
 ## 发布前缺口
 
-正式发布前仍需完成真实设备端到端和无障碍验收、真实 AI 服务集成测试、可恢复备份、数据库升级测试及发布配置。
+正式发布前仍需完成真实设备端到端和无障碍验收、真实 AI 服务集成测试、备份恢复的真实设备验收（含不同云文件提供程序及真实换机）、最低 API 真机兼容性、后续数据库迁移测试及发布配置。
 
 产品层面仍缺少历史训练编辑、完整模板编辑与顺序/目标配置、每周多日计划、动作教学媒体、身体指标时间序列、超级组/递减组、力量等级、营养、社交、云同步与穿戴设备支持。当前未锁定屏幕方向，大屏与横屏体验仍需专门验收。

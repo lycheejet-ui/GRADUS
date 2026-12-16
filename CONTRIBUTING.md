@@ -44,10 +44,10 @@ PWA 部分**没有构建步骤**，也不需要 `npm install`。
 Android 命令均在 `android/` 目录下执行：
 
 ```sh
-./gradlew testDebugUnitTest          # JVM 单元测试（37 项）
+./gradlew testDebugUnitTest          # JVM 单元测试（63 项）
 ./gradlew assembleDebug              # 构建调试 APK
 ./gradlew lintDebug                  # Android Lint
-./gradlew connectedDebugAndroidTest  # 设备测试（5 项，需连接设备或模拟器）
+./gradlew connectedDebugAndroidTest  # 设备测试（12 项，需连接设备或模拟器）
 ```
 
 产物位置：
@@ -77,7 +77,7 @@ cd android
 要求：
 
 - **单元测试全绿**，不允许跳过或注释掉失败用例。
-- **Lint 不新增警告**。当前基线为 `0 error / 9 warning / 1 hint`，9 个警告全部是依赖版本更新提示。新增任何警告都应在合并前处理。
+- **Lint 不新增警告**。当前基线为 `0 error / 8 warning`，无提示。8 条全部是依赖与构建工具版本更新提示（1 条 `AndroidGradlePluginVersion`、4 条 `GradleDependency`、3 条 `NewerVersionAvailable`），不含代码级问题。新增任何代码级警告或提示都应在合并前处理。
 - **构建无警告新增**。
 
 涉及以下改动时，还需额外执行：
@@ -161,7 +161,13 @@ fun `自重动作计为有效组`() {
 
 ### 设备测试
 
-只有真正需要 Room 与 Android 运行时的逻辑才写 `androidTest/`。当前 5 项设备测试覆盖：重复完成幂等、空训练拦截、删组位置空洞、Room 关闭重开持久化、导出排除凭证。
+只有真正需要 Room 与 Android 运行时的逻辑才写 `androidTest/`。当前 12 项设备测试分布如下：
+
+- `WorkoutRepositoryInstrumentedTest`（5 项）：重复完成幂等、空训练拦截、删组位置空洞、Room 关闭重开持久化、导出排除凭证。
+- `TrainingBackupInstrumentedTest`（5 项）：备份往返后整库替换且保留收藏/模板/进行中训练/XP、旧版备份兼容、损坏备份不改动现有数据、写入失败整体回滚、恢复后重开数据库仍持久。
+- `WorkoutDeletionInstrumentedTest`（2 项）：删除已完成训练级联清理并重算进度、拒绝删除进行中训练。
+
+反过来，`data/TrainingBackupParser` 与数据库完全解耦，因此其 23 项格式与校验用例全部是 JVM 测试，不需要设备。
 
 新增设备测试请沿用 `WorkoutRepositoryInstrumentedTest.kt` 的 `runBlocking` + 内存/文件数据库模式。
 

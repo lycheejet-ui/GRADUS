@@ -2,7 +2,7 @@
 
 本文描述 GRADUS 当前代码的实际结构、边界与约束。凡是标注"未实现"的，均为当前确实不存在的功能，不是文档遗漏。
 
-- 适用版本：`0.1.0`（`versionCode = 1`）
+- 适用版本：`0.2.0`（`versionCode = 2`）
 - 主交付：`android/` 原生应用
 - 保留的第二实现：根目录 PWA（`app/` + `index.html` + `sw.js`）
 
@@ -32,7 +32,7 @@ GRADUS 是本地优先（local-first）的训练记录与 AI 辅助分析应用�
 | 原生 Android（主交付） | `android/` | Room `gradus.db` v1 | Kotlin 2.5.0 / Compose / Material 3 |
 | 浏览器 PWA（保留） | 根目录 `app/`、`index.html`、`sw.js` | IndexedDB `gradus-local` v2 | 原生 ES Module，无框架 |
 
-**两端不共享数据，也不做格式互转。** Android 只导出 `GRADUS-JSON` v1，没有导入能力；PWA 既能导出也能导入。两者在业务规则上存在已记录的漂移，详见 [§9 双端漂移](#9-双端漂移)。
+**两端不共享数据，也不做格式互转。** Android 支持 `GRADUS-JSON` v1 的完整替换恢复；PWA 使用自己的格式按 ID 合并覆盖。两者在业务规则上存在已记录的漂移，详见 [§9 双端漂移](#9-双端漂移)。
 
 PWA 的存在价值是：在无 Android 环境时仍能验证业务规则（`tests/domain.test.js` 直接对 `app/domain.js` 断言），并保留一份不依赖 Gradle 工具链的参考实现。
 
@@ -56,17 +56,19 @@ app/src/main/java/com/gradus/app/
 
 ### 3.1 `data/` — 持久化
 
-| 文件 | 行数 | 职责 |
-| --- | --- | --- |
-| `Entities.kt` | 155 | 10 个 `@Entity` + 4 个 `@Relation` 聚合类 |
-| `GradusDatabase.kt` | 136 | `RoomDatabase` 定义与 9 个 DAO 接口 |
-| `WorkoutRepository.kt` | 308 | 全部训练写操作，每个都是事务 |
-| `ExerciseCatalog.kt` | 59 | 53 个内置动作的静态定义 |
-| `ExerciseHelpCatalog.kt` | 46 | 动作讲解文本映射 |
+| 文件 | 职责 |
+| --- | --- |
+| `Entities.kt` | 10 个 `@Entity` + 4 个 `@Relation` 聚合类 |
+| `GradusDatabase.kt` | `RoomDatabase` 定义与 9 个 DAO 接口 |
+| `WorkoutRepository.kt` | 训练、历史删除、备份快照与事务恢复 |
+| `TrainingBackupParser.kt` | 与数据库独立的 JSON v1 解析和完整性校验 |
+| `BackupFileReader.kt` | 受大小限制的 UTF-8 流读取 |
+| `ExerciseCatalog.kt` | 53 个内置动作的静态定义 |
+| `ExerciseHelpCatalog.kt` | 动作讲解文本映射 |
 
 **数据库策略**：`version = 1`、`exportSchema = true`，schema 导出到 `app/schemas/`。当前是首版，**没有任何迁移案例**。这是项目最主要的技术风险，见 [§10](#10-已知缺口与风险)。
 
-**仓储是唯一写入入口**。UI 与 AI 层都不直接调用 DAO 的写方法。所有跨表写入都包在 `db.withTransaction { }` 内，包括：开始训练、从模板启动、完成组、结束训练、写入 XP 与成就。
+**仓储是唯一写入入口**。UI 与 AI 层都不直接调用 DAO 的写方法。所有跨表写入都包在 `db.withTransaction { }` 内，包括：开始训练、从模板启动、完成组、结束训练、写入 XP 与成就、历史训练删除及备份恢复。导出也在事务中读取，避免多表数据来自不同时间点。
 
 ### 3.2 `domain/` — 业务规则
 
@@ -95,13 +97,15 @@ fun streakSummary(trainingDates: Collection<LocalDate>, today: LocalDate): Strea
 
 ### 3.3 `presentation/` — 界面
 
-| 文件 | 行数 | 职责 |
-| --- | --- | --- |
-| `GradusApp.kt` | 111 | Navigation Compose 图，5 个底部 Tab |
-| `CoreScreens.kt` | 379 | 训练、动作库、训练详情、模板编辑 |
-| `ProgressScreens.kt` | 273 | 等级、洞察、我的 |
-| `GradusViewModels.kt` | 261 | 全部 ViewModel 与工厂 |
-| `WeeklyReportReminderSettings.kt` | 93 | 提醒设置卡片 |
+| 文件 | 职责 |
+| --- | --- |
+| `GradusApp.kt` | Navigation Compose 图，5 个底部 Tab |
+| `CoreScreens.kt` | 训练、动作库、训练详情、模板编辑 |
+| `ProgressScreens.kt` | 历史查看/删除、等级、洞察、我的 |
+| `GradusViewModels.kt` | 训练、资料与洞察的 ViewModel 及工厂 |
+| `TrainingBackupViewModel.kt` | 文件读写、恢复预览和确认状态；跨配置变化保留待恢复内容 |
+| `TrainingBackupSettings.kt` | 文件选择、恢复摘要与覆盖确认 |
+| `WeeklyReportReminderSettings.kt` | 提醒设置卡片 |
 
 **无 DI 框架**。依赖通过 `GradusViewModelFactory` 手工构造；`AiCoachViewModel` 有独立 `Factory`，因为它需要额外的 `CredentialStore`。
 
@@ -168,6 +172,18 @@ user_achievements
 `xp_transactions.workoutId` 的唯一索引是重复完成防护的最后一层。即使应用层判断失效，`OnConflictStrategy.IGNORE` 也会让第二次写入静默失败，不会产生双倍 XP。
 
 `WorkoutEntity.timezoneId` 是有意设计：XP 的"每日"与"每周"上限都依赖本地日期边界，跨时区旅行或夏令时切换时，必须用**记录时的时区**而非当前时区来计算，否则历史数据会随设备时区变化而改变。
+
+### 4.1 Android 备份与恢复
+
+`exportJson()` 在单个 Room 事务中构建 `GRADUS-JSON` v1 快照，覆盖 10 张表的数据。导出补齐收藏、模板动作 ID 与可空值，不包含 AI 服务配置、凭证、会话或提醒设置。
+
+恢复分三步：`readTrainingBackup()` 限制 UTF-8 文件最多 10 MB（10 MiB）；`TrainingBackupParser.parse()` 在写库前检查版本、数据类型、数值范围、唯一 ID、顺序和引用；页面展示摘要，用户确认后才调用 `restoreJson()`。仓储再次校验后，在单个事务中按外键依赖顺序清理和重建训练数据。失败时全部回滚，恢复采用完整替换，不合并现有记录。
+
+旧 Android v1 文件缺少 `favorites` 时恢复为空收藏，缺少可空字段与显式 `null` 等效，缺少模板动作 ID 时生成 ID。恢复保留备份中的 XP 与成就记录，并补入当前目录中缺失的内置动作。Room Schema 维持 v1，不涉及数据库迁移。详细字段与上限见 [Android 备份与恢复](docs/android-backup.md)。
+
+### 4.2 历史训练删除
+
+历史页只允许删除已完成训练，确认后调用仓储事务。外键级联清理训练动作、组和关联 XP；统计按剩余记录更新，成就重新计算，仍达标的成就保留原 `unlockedAt`。删除最后一条训练后相应统计、XP 与成就归零。此流程没有增加历史训练编辑能力。
 
 ---
 
@@ -331,28 +347,32 @@ noBackupFilesDir/gradus-ai-credential.bin
 
 | 类型 | 数量 | 位置 |
 | --- | --- | --- |
-| JVM 单元测试 | **37** | `app/src/test/` |
-| 设备测试 | **5** | `app/src/androidTest/` |
+| JVM 单元测试 | **63** | `app/src/test/` |
+| 设备测试 | **12** | `app/src/androidTest/` |
 | PWA 测试 | **7** | `tests/domain.test.js` |
 
-单元测试分布：`TrainingRulesTest` 7、`AiResponseParserTest` 11、`TrainingInsightsTest` 8、`TrainingContextBuilderTest` 8、`WeeklyReportReminderTest` 3。
+单元测试分布：`TrainingBackupParserTest` 23、`AiResponseParserTest` 11、`TrainingInsightsTest` 8、`TrainingContextBuilderTest` 8、`TrainingRulesTest` 7、`BackupFileReaderTest` 3、`WeeklyReportReminderTest` 3。
 
-**可测试性是分层的直接结果**：`domain/` 是纯函数所以能 JVM 测试；`ai/` 的解析与上下文构建被刻意与网络调用解耦，所以也能 JVM 测试；只有真正需要 Room 与 Android 运行时的部分才进 `androidTest/`。
+设备测试分布：`WorkoutRepositoryInstrumentedTest` 5、`TrainingBackupInstrumentedTest` 5、`WorkoutDeletionInstrumentedTest` 2。
 
-### 8.3 最新验证结果（2026-12-16）
+**可测试性是分层的直接结果**：`domain/` 是纯函数所以能 JVM 测试；`ai/` 的解析与上下文构建被刻意与网络调用解耦，所以也能 JVM 测试；`data/TrainingBackupParser` 与数据库完全解耦，因此 23 项格式校验用例全部落在 JVM 侧，只有真正需要 Room 与 Android 运行时的部分才进 `androidTest/`。
+
+### 8.3 验证结果（2026-12-16）
 
 ```
-./gradlew testDebugUnitTest        → 37/37 通过
+./gradlew testDebugUnitTest        → 63/63 通过
 ./gradlew assembleDebug            → BUILD SUCCESSFUL
 ./gradlew assembleDebugAndroidTest → BUILD SUCCESSFUL
-./gradlew lintDebug                → 0 error / 9 warning / 1 hint
-./gradlew connectedDebugAndroidTest→ 5/5 通过（模拟器）
+./gradlew lintDebug                → 0 error / 8 warning
+./gradlew connectedDebugAndroidTest→ 12/12 通过（模拟器 Medium_Phone_API_37.0）
 npm test                           → 7/7 通过
 ```
 
-9 个 Lint 警告全部为"有更新版本"的依赖提示，无代码质量问题。
+本轮连续执行单元测试、APK 构建、测试 APK 构建、Lint 和设备测试均成功。调试 APK 为 22,517,126 字节。
 
-**尚未验证**：真实 AI 服务调用（连通性、`deepseek-flash` 模型名有效性、实际费用、其他 OpenAI 兼容服务的兼容性）。
+Lint 为 0 个错误、8 个警告，无任何提示。8 条警告全部是依赖或构建工具版本更新提示（1 条 `AndroidGradlePluginVersion`、4 条 `GradleDependency`、3 条 `NewerVersionAvailable`），不存在代码级问题，亦无非阻断项以外的遗留项。
+
+**尚未验证**：不同云文件提供程序、真实换机/重装恢复与大文件的真实设备验收、最低 API 真机兼容性、后续数据库版本迁移、真实 AI 服务调用（连通性、`deepseek-flash` 模型名有效性、实际费用、其他 OpenAI 兼容服务的兼容性）。
 
 ---
 
@@ -365,7 +385,7 @@ Android 与 PWA 是两份独立实现，以下差异是**已知且当前不打�
 | 成就数量 | 6 | 7 |
 | 成就 ID 命名 | kebab-case | 另一套命名 |
 | 1RM 取整 | **截断** 1 位 | **四舍五入** |
-| 数据导入 | 无 | 有（按 ID 合并覆盖） |
+| 数据恢复 | Android JSON v1，确认后完整替换 | 独立格式，按 ID 合并覆盖 |
 | API Key 存储 | AES-GCM + Keystore 持久化 | 仅会话内存 |
 | 数据库版本 | Room v1 | IndexedDB v2 |
 | Service Worker | — | `gradus-shell-v4` |
@@ -379,7 +399,7 @@ Android 与 PWA 是两份独立实现，以下差异是**已知且当前不打�
 ### 风险（按严重度）
 
 1. **Schema 变更无迁移路径**。当前 v1 是首版，没有 `Migration` 实现，也没有 `MigrationTestHelper` 用例。任何实体改动都必须同时编写迁移与迁移测试，否则真机升级会直接崩溃。这是接手时最需要注意的一点。
-2. **导出不可恢复**。`GRADUS-JSON` v1 只能导出，没有导入。因此当前导出**不构成可恢复备份**。补导入时需处理 ID 冲突与版本兼容。
+2. **备份恢复仍需真实设备验收**。Android JSON v1 的校验、预览确认与事务替换路径已实现；跨设备、最低 API、文件提供程序及大文件边界仍需完整验收。备份恢复不能代替数据库版本迁移。
 3. **动作图片授权未确认**。`assets/exercises/` 下 50 个图片来自本地 `omgym-main`，上游注释称抓取自 Hevy，仓库内无明确许可证。详见 [§11](#11-第三方资源)。
 4. **真实 AI 调用未验证**。
 

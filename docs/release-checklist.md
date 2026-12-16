@@ -1,6 +1,6 @@
 # 发布检查清单
 
-面向"把 GRADUS 装到别人手机上"这一动作。当前状态为 `0.1.0` 内部验证版，**尚未达到可公开发布的状态**。
+面向"把 GRADUS 装到别人手机上"这一动作。当前状态为 `0.2.0` 内部验证版，**尚未达到可公开发布的状态**。
 
 每项标注：
 
@@ -19,25 +19,24 @@
 当前 `GradusDatabase` 为 `version = 1` 且**没有注册任何迁移**。首版安装没有问题，但一旦发布后修改任何实体：
 
 - 已安装用户升级后启动即抛 `IllegalStateException: Room cannot verify the data integrity`；
-- 只能卸载重装；
-- 而 Android **没有导入功能**，卸载等于训练数据永久丢失。
+- JSON 恢复不能修复启动时的数据库校验失败；
+- 即使重新安装，也只能恢复提前导出的备份，尚未备份的数据仍有丢失风险。
 
 因此第一版公开发布前必须先建立迁移能力，或明确承诺"发布后不再改动 schema"——后者在持续迭代的产品中不可行。
 
 - `[ ]` 添加 `MigrationTestHelper` 用例，至少覆盖"旧版本数据升级后可读"
 
-### 1.2 数据恢复能力
+### 1.2 数据恢复验收
 
-- `[ ]` 实现 `GRADUS-JSON` 导入，或明确在应用内标注"导出不是备份"
+- `[x]` `GRADUS-JSON` v1 备份恢复已实现，自动化测试通过（备份解析/读取单元 26 项、备份设备 5 项；另有历史删除设备 2 项），真实设备验收待完成
 
-现状：Android 只有导出。用户重装、换机、清数据后无法恢复。README 与 `docs/data-model.md` 已说明该限制，但**应用内没有任何提示**，用户可能误以为导出即为备份。
+当前流程为：读取不超过 10 MB（10 MiB）的 UTF-8 文件 → 校验版本、字段、范围、ID、顺序和引用 → 预览数量摘要 → 用户确认整库替换。仓储在单个事务中清理并恢复，失败时回滚；XP 与成就记录按备份保留，当前内置动作中缺少的条目会补入。新导出包含收藏、模板动作 ID 与显式 `null`，兼容旧 Android v1 导出的相关缺失字段。AI 服务配置与凭证不受影响。
 
-补导入时需处理：
+- `[ ]` 在真实设备上验收导出后恢复、取消确认、损坏/超限文件拒绝、事务失败后原数据保留
+- `[ ]` 验收不同文件提供程序、换机和重装后的恢复
+- `[ ]` 验收最低 API 与大文件边界
 
-- ID 冲突策略（跳过 / 覆盖 / 生成新 ID）
-- `schemaVersion` 高于当前应用时的拒绝
-- 外键顺序（必须先 `exercises`，再 `workouts`，再 `sets`）
-- 导入后 XP 与成就的重算或保留
+恢复是完整替换，不按 ID 合并，也不兼容 PWA 格式。格式与限制见 [Android 备份与恢复](android-backup.md)。
 
 ### 1.3 动作资源授权
 
@@ -69,18 +68,20 @@ MIT 许可证**不覆盖**这些资源。公开分发 APK 前必须二选一：
 - `[ ]` 配置 release 签名（当前仅 debug 签名）
 - `[ ]` 配置 `signingConfigs` 与 `buildTypes.release`，密钥库不入库
 - `[ ]` 关闭 release 构建的 `isDebuggable`
-- `[ ]` 确认 `versionCode` / `versionName` 递增策略
+- `[x]` 确认 `versionCode` / `versionName` 递增策略 — 遵循语义化版本，功能新增升 minor 并同步 `versionCode`（`0.1.0`/1 → `0.2.0`/2）
 - `[ ]` 生成并归档 mapping 文件（若启用混淆）
 - `[ ]` 确认 `allowBackup` 策略
 
 现状 `AndroidManifest.xml` 中 `allowBackup="true"`。这会把 `gradus.db` 纳入系统自动备份。需要权衡：
 
 - 保留：用户换机可恢复训练数据，但数据离开应用沙箱进入 Google 备份；
-- 改为 `false`：数据严格留在设备，但换机即丢失。
+- 改为 `false`：停止系统自动备份，换机时需由用户提前导出 JSON 并在新设备恢复。
 
 无论选哪个，都应与 `docs/ai-privacy.md` 的隐私声明保持一致。注意 API Key 存于 `noBackupFilesDir`，**两种选择下都不会进入备份**。
 
 ## 3. 功能完整性
+
+历史训练删除已实现，确认后同步清理关联组和 XP、重算统计与成就，并保留仍达标成就的原解锁时间。历史编辑仍是以下缺口之一。
 
 以下为原始需求中明确但尚未实现的部分。公开发布时应至少完成或在商店描述中说明缺失：
 
@@ -92,7 +93,7 @@ MIT 许可证**不覆盖**这些资源。公开分发 APK 前必须二选一：
 - `[ ]` 动作教学媒体
 - `[ ]` 超级组 / 递减组
 
-明确不在 `0.1.0` 范围内，且不构成缺陷：账号体系、云同步、社交、营养、穿戴设备集成。
+明确不在 `0.2.0` 范围内，且不构成缺陷：账号体系、云同步、社交、营养、穿戴设备集成。
 
 ## 4. 设备与兼容性
 
@@ -113,21 +114,30 @@ MIT 许可证**不覆盖**这些资源。公开分发 APK 前必须二选一：
 
 ## 5. 已验证项
 
-以下均已在 2026-12-16 验证通过：
+以下为 2026-12-16 的完整验证结果：
 
-- `[x]` `testDebugUnitTest` — 37/37 通过
+- `[x]` `testDebugUnitTest` — 63/63 通过
 - `[x]` `assembleDebug` — BUILD SUCCESSFUL
 - `[x]` `assembleDebugAndroidTest` — BUILD SUCCESSFUL
-- `[x]` `lintDebug` — 0 error / 9 warning / 1 hint（警告全为依赖版本提示）
-- `[x]` `connectedDebugAndroidTest` — 5/5 通过（模拟器）
+- `[x]` `lintDebug` — 0 error / 8 warning / 0 hint（8 条警告全部为依赖与 Gradle 版本更新提示：1 条 `AndroidGradlePluginVersion`、4 条 `GradleDependency`、3 条 `NewerVersionAvailable`；无代码级警告）
+- `[x]` `connectedDebugAndroidTest` — 12/12 通过（模拟器 `Medium_Phone_API_37.0`）
+
+单元测试分布：`TrainingBackupParserTest` 23、`AiResponseParserTest` 11、`TrainingInsightsTest` 8、`TrainingContextBuilderTest` 8、`TrainingRulesTest` 7、`BackupFileReaderTest` 3、`WeeklyReportReminderTest` 3。
 
 设备测试覆盖：
 
 1. 重复完成训练不产生双倍 XP
 2. 空训练无法完成
-3. 删除中间组后位置无空洞
+3. 删除中间组后保留安全排序空洞，删除动作后可重新添加
 4. Room 关闭重开后数据持久
 5. 导出文件不含凭证
+6. 备份往返后整库替换，收藏、模板、进行中训练与 XP 均保留
+7. 旧 Android v1 备份（缺 `favorites`、可空字段、模板动作 ID）可恢复
+8. 损坏或不合法备份被拒绝，现有数据一行未改
+9. 事务内写入失败时整个恢复回滚
+10. 恢复后关闭并重开数据库，数据仍完整
+11. 删除已完成训练级联清理动作、组与 XP，并按剩余记录重算进度
+12. 历史删除拒绝进行中的训练
 
 - `[x]` PWA `npm test` — 7/7 通过
 - `[x]` Service Worker 缓存路径检查
@@ -137,12 +147,13 @@ MIT 许可证**不覆盖**这些资源。公开分发 APK 前必须二选一：
 
 - `[x]` `README.md` — 项目概览、文档索引、构建命令、验证记录、许可范围
 - `[x]` `ARCHITECTURE.md` — 分层、数据模型、AI 数据流、风险、扩展指引
-- `[x]` `CHANGELOG.md` — `0.1.0` 变更记录
+- `[x]` `CHANGELOG.md` — `0.2.0` 变更记录
 - `[x]` `CONTRIBUTING.md` — 环境、命令、约定、AI 硬约束
 - `[x]` `LICENSE` — 标准 MIT 文本（保持纯净，便于 GitHub / SPDX 正确识别）
 - `[x]` `NOTICE.md` — 许可范围说明：动作资源、研究资料、参考工程、第三方依赖均不在 MIT 覆盖内
 - `[x]` `.github/workflows/` — Android CI 与 PWA tests
 - `[x]` `docs/data-model.md` — 字段级数据模型
+- `[x]` `docs/android-backup.md` — Android JSON v1 格式、恢复流程与限制
 - `[x]` `docs/ai-privacy.md` — 数据边界说明
 - `[x]` `docs/release-checklist.md` — 本文
 - `[x]` `android/README.md` — Android 构建与实现边界
@@ -162,9 +173,9 @@ MIT 许可证**不覆盖**这些资源。公开分发 APK 前必须二选一：
 
 若目标是"给别人装上试试"而非公开发布，最低限度应完成：
 
-1. **补 `addMigrations` 骨架**（即使暂时只有空迁移），避免未来升级崩溃；
-2. **应用内明确提示"导出不是备份"**；
+1. **明确 schema 升级策略**；后续实体变更必须提供真实迁移与迁移测试，空迁移骨架不能保证升级安全；
+2. **验收 JSON 备份恢复**，包括整库替换、旧 v1 兼容和失败回滚，并在试用前保存备份；
 3. **处理动作图片授权**，或临时移除图片；
-4. **用真实 Key 跑通一次请求**，确认功能不是纸面可用。
+4. **用真实 Key 跑通一次请求**，确认服务连通性、模型与响应符合预期。
 
 四步之外的工作可以留到有发布意图时再做。

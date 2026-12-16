@@ -2,7 +2,7 @@
 
 Room 数据库 `gradus.db` 的字段级参考。上层结构说明见 [ARCHITECTURE.md §4](../ARCHITECTURE.md#4-数据模型)。
 
-- 数据库版本：**1**（`GradusDatabase.VERSION`，`exportSchema = true`）
+- 数据库版本：**1**（`@Database(version = 1)`，`exportSchema = true`）
 - Schema 快照：`android/app/schemas/com.gradus.app.data.GradusDatabase/1.json`
 - 表数量：**10**
 - DAO 数量：**9**
@@ -40,7 +40,7 @@ Room 数据库 `gradus.db` 的字段级参考。上层结构说明见 [ARCHITECT
 
 索引：`muscle`、`equipment`。
 
-内置数据由 `ExerciseCatalog.builtIns` 提供，`ExerciseDao.insertAll` 使用 `OnConflictStrategy.IGNORE`，因此重复导入不会覆盖用户对内置动作的任何修改。
+内置数据由 `ExerciseCatalog.builtIns` 提供，`ExerciseDao.insertAll` 使用 `OnConflictStrategy.IGNORE`，因此恢复时会保留备份中同 ID 的动作，并补入当前目录中缺失的内置动作。
 
 ### `workouts` — 训练会话
 
@@ -167,7 +167,7 @@ XP 的"每日上限 60"与"每周上限 300"都以**本地日期边界**为界�
 
 这是幂等性的**最后一道防线**。应用层在发放前会检查是否已存在该训练的记录，但即使并发或重入导致检查失效，`workoutId` 唯一索引配合 `OnConflictStrategy.IGNORE` 会让第二次插入静默失败。结果是：重复点"完成"不会得到双倍 XP，也不会抛异常打断用户。
 
-XP 以流水形式存储而非单个累计字段，好处是总数可随时用 `SUM(amount)` 重算，不需要担心累计值被错误写入后无法还原。
+XP 以流水形式存储而非单个累计字段，好处是总数可随时用 `SUM(amount)` 重算，不需要担心累计值被错误写入后无法还原。删除历史训练时，对应流水随外键级联移除；恢复备份时保留备份中的 XP 流水，不重新发放奖励。
 
 ### `user_achievements` — 已解锁成就
 
@@ -176,7 +176,7 @@ XP 以流水形式存储而非单个累计字段，好处是总数可随时用 `
 | `id` | `String` | 主键，成就标识 |
 | `unlockedAt` | `Long` | 解锁时间 |
 
-6 个成就：`first-workout`、`ten-sessions`、`first-pr`、`ten-tonnes`、`seven-streak`、`hundred-sets`。以成就 ID 作主键，重复解锁天然幂等。
+6 个成就：`first-workout`、`ten-sessions`、`first-pr`、`ten-tonnes`、`seven-streak`、`hundred-sets`。以成就 ID 作主键，重复解锁天然幂等。删除历史训练后按剩余记录重算达成状态，仍达标的成就保留原 `unlockedAt`；备份恢复直接保留校验后的成就记录和解锁时间。
 
 ## 关系聚合类
 
@@ -202,11 +202,11 @@ XP 以流水形式存储而非单个累计字段，好处是总数可随时用 `
 5. 添加 `MigrationTestHelper` 用例，验证旧版本数据在升级后仍可读。
 6. 提交新的 schema 快照到 `app/schemas/`。
 
-遗漏第 3 或第 4 步的后果不是"数据丢失"，而是**已在真机安装旧版的用户升级后启动即崩溃**（`IllegalStateException: Room cannot verify the data integrity`），只能卸载重装——而当前没有导入功能，卸载即数据永久丢失。
+遗漏第 3 或第 4 步的后果不是"数据丢失"，而是**已在真机安装旧版的用户升级后启动即崩溃**（`IllegalStateException: Room cannot verify the data integrity`），不能依靠 JSON 恢复路径来修复启动失败。用户只有提前导出的备份才可在重新安装后恢复，尚未导出的数据仍有丢失风险。
 
-## 导出格式
+## 备份格式与恢复
 
-`WorkoutRepository.exportJson()` 产出 `GRADUS-JSON` v1：
+`WorkoutRepository.exportJson()` 在单个 Room 事务中产出 `GRADUS-JSON` v1 一致快照：
 
 ```json
 {
@@ -215,6 +215,7 @@ XP 以流水形式存储而非单个累计字段，好处是总数可随时用 `
   "exportedAt": "2026-12-16T05:00:00Z",
   "profile": { },
   "exercises": [ ],
+  "favorites": [ ],
   "workouts": [ ],
   "templates": [ ],
   "xpTransactions": [ ],
@@ -226,7 +227,10 @@ XP 以流水形式存储而非单个累计字段，好处是总数可随时用 `
 
 - `workouts` 数组同时包含历史训练与当前进行中的训练（若存在）。
 - 动作以冗余的 `exerciseName` 附带，便于脱离 `exercises` 表阅读。
-- **不包含**任何凭证、API Key 或 AI 会话内容。
+- `favorites` 包含动作 ID 与收藏时间，模板动作带 `id`；可空值显式写出 `null`。
+- **不包含**任何凭证、API Key、AI 服务配置、会话内容或提醒设置。
 - `schemaVersion` 与 Room 版本号**不是同一个概念**：前者是导出格式版本，独立演进。
 
-**Android 没有导入实现**，因此该文件不是可恢复备份。PWA 有导入入口，但两端 schema 不同，不能直接把此文件当作 PWA 的恢复源。
+恢复接受不超过 10 MB（10 MiB）的 UTF-8 Android JSON v1，先完成类型、范围、唯一性和引用校验，再展示摘要供用户确认。`restoreJson()` 重新解析并以单个 Room 事务替换本机数据，失败时回滚，不进行 ID 合并。备份中的动作先恢复，再补入缺少的当前内置动作；AI 服务配置和凭证保持原样。
+
+兼容旧 Android v1：缺少 `favorites` 视为空列表，可空字段缺失与 `null` 等效，模板动作缺少 `id` 时生成新 ID。Room Schema 仍为 v1；JSON 格式兼容不是数据库迁移。PWA 使用不同格式，两端不能直接互相恢复。详见 [Android 备份与恢复](android-backup.md)。

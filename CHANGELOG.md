@@ -6,11 +6,36 @@
 
 ---
 
-## [Unreleased]
+## [0.2.0] - 2026-12-16
+
+第二个版本。在 `0.1.0` 的基础上补齐数据备份恢复与历史训练删除，并清理全部代码级 Lint 警告。`versionCode` 由 1 升至 2。
+
+### Added
+
+- **Android JSON 备份恢复**：读取最大 10 MB（10 MiB）的 UTF-8 `GRADUS-JSON` v1，校验格式、版本、类型、范围、ID、顺序与关联关系；先显示备份时间和数量摘要，用户确认后才完整替换本机数据，不合并记录。
+- **事务化恢复**：训练、模板、收藏、个人资料、XP 与成就在同一个 Room 事务中恢复，写入失败全部回滚；补入旧备份中缺少的当前内置动作，保留备份中的 XP 和成就记录。AI 服务配置、凭证、聊天与提醒设置不在备份恢复范围内。
+- **历史训练删除**：展开历史记录后可确认删除，关联动作、组和 XP 同步移除，统计与成就按剩余记录更新，仍达标成就保留原 `unlockedAt`。不提供历史训练编辑。
+- **备份文档**：新增 `docs/android-backup.md`，说明格式、旧版兼容、流程和边界。
+
+### Changed
+
+- JSON v1 导出补齐收藏与模板动作 ID，可空字段显式写出 `null`；导出在单个 Room 事务中读取一致快照。
+- 恢复兼容旧 Android v1 导出：缺少 `favorites` 作为空列表，可空字段缺失与 `null` 等效，缺少模板动作 `id` 时生成 ID。Room Schema 保持 v1。
+- 两份 README、架构、数据模型与发布清单同步更新恢复能力和历史删除边界。
+- `SectionTitle` 的 `modifier` 提为第一个可选参数（符合 Compose API 约定），16 处调用点改用命名参数 `detail =`，可读性提升。
+- `SharedPreferences` 写入改用 `androidx.core.content.edit` KTX 扩展（`AiCoachViewModel`、`WeeklyReportReminder`），消除 2 条 `UseKtx` 警告。
+
+### Verification
+
+- 单元测试由 37 项增至 **63 项**：新增 `TrainingBackupParserTest` 23、`BackupFileReaderTest` 3，原 37 项全部保留。
+- 设备测试由 5 项增至 **12 项**：新增 `TrainingBackupInstrumentedTest` 5、`WorkoutDeletionInstrumentedTest` 2，原 5 项全部保留。
+- 2026-12-16：`testDebugUnitTest` 63/63、`connectedDebugAndroidTest` 12/12 通过；`assembleDebug` 与 `assembleDebugAndroidTest` BUILD SUCCESSFUL。
+- `lintDebug` 为 **0 error / 8 warning**，8 条全部为依赖或 AGP 版本更新提示（1 条 AGP、4 条 GradleDependency、3 条 NewerVersionAvailable），**无代码级警告，且 hint 已清零**（`ProgressScreens.kt:300` 的 `target` 状态改用 `mutableIntStateOf`，消除 `AutoboxingStateCreation`）。
+- 严格 JSON 语法及解码后的重名键拒绝、安全错误信息已包含在备份解析测试中。
+- 真实 AI 调用、最低 API 真机兼容性、后续数据库版本迁移、不同云文件提供程序及真实换机/重装恢复仍未验收。
 
 ### 计划中
 
-- JSON 导入与恢复能力（当前仅导出，导出**不构成可恢复备份**）
 - Room schema 迁移路径与 `MigrationTestHelper` 用例（v1 为首版，尚无迁移案例）
 - 真实 AI 服务端到端验证（连通性、模型名有效性、费用、第三方兼容性）
 - 历史训练编辑；模板编辑补全顺序与目标组数/次数
@@ -118,11 +143,11 @@
 ### Known Issues
 
 - 数据库 schema 为 v1 首版，**无迁移实现**。任何实体变更都必须同步编写迁移与迁移测试。
-- 导出不可恢复，不构成可恢复备份。
+- 初版的数据恢复缺口已由 `0.2.0` 的 Android JSON v1 恢复流程补齐，真实设备恢复验收仍待完成。
 - 动作图片与讲解文本来源为本地 `omgym-main`，上游注释称抓取自 Hevy，**无明确授权**。MIT 仅覆盖原创代码，范围界定见 `NOTICE.md`。
 - 力量排名未实现，`RanksContent` 明确显示"当前不可用"。
 - 屏幕方向未锁定，大屏与横屏体验未验收。
-- Android 与 PWA 存在已知业务规则漂移（成就数量 6 vs 7、1RM 截断 vs 四舍五入、导入能力有无），详见 `ARCHITECTURE.md` §9。
+- Android 与 PWA 存在已知业务规则漂移（成就数量 6 vs 7、1RM 截断 vs 四舍五入、恢复策略和格式不同），详见 `ARCHITECTURE.md` §9。
 
 ### Version
 
