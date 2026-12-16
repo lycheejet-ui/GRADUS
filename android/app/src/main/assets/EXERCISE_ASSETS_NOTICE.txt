@@ -1,0 +1,7 @@
+Exercise illustrations and instructions in this directory were selected from the local omgym-main project.
+
+The source comment in omgym-main/src/lib/exercise-images.ts says its exercise illustrations were scraped from Hevy's exercise library on 2026-09-11. The source project does not include a clear license or permission statement for those illustrations. This notice records provenance and does not grant rights. Confirm permission before distributing the APK or publishing these illustrations.
+
+The Chinese exercise instruction text was selected from omgym-main/src/lib/exercise-instructions.ts and adapted by mapping it to the built-in exercise IDs in GRADUS. Review the accuracy of each mapped variation before relying on it for coaching.
+
+Animated demo video URLs exist in omgym-main/src/lib/exercise-videos.ts, but the video files are hosted remotely and were not copied into this app.

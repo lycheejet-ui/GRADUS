@@ -1,0 +1,41 @@
+MIT License
+
+Copyright (c) 2026 Jethro Lai
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## 适用范围说明 / Scope of This License
+
+本许可证仅覆盖本仓库的原创源代码与文档。
+
+以下内容**不在**本许可证覆盖范围内：
+
+1. `android/app/src/main/assets/exercises/` 下的动作示意图，以及
+   `android/app/src/main/assets/exercise_details.json` 中的动作讲解文本。
+   这些资源从本地参考工程 `omgym-main` 筛选而来，其上游注释称抓取自
+   Hevy 动作库，仓库内未见明确授权声明。来源记录见
+   `android/app/src/main/assets/EXERCISE_ASSETS_NOTICE.txt`。
+2. 根目录 `research/` 目录及三份产品研究报告中的第三方页面、截图、
+   应用商店评论等抓取内容，其权利归原始权利人所有。
+3. `omgym-main/` 参考工程（已在 `.gitignore` 中排除，未随本仓库分发）。
+4. 任何第三方依赖、SDK 或商标。第三方依赖遵循各自许可证。
+
+再分发、打包 APK 或公开使用上述资源前，请自行确认相应的使用权限。

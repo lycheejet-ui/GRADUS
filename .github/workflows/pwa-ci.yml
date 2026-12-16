@@ -1,0 +1,74 @@
+name: PWA tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'tests/**'
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - 'package.json'
+      - '.github/workflows/pwa-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'tests/**'
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - 'package.json'
+      - '.github/workflows/pwa-ci.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: pwa-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Business rule tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run tests
+        run: npm test
+
+      - name: Syntax check
+        run: |
+          node --check app/domain.js
+          node --check app/db.js
+          node --check app/catalog.js
+          node --check app/app.js
+          node --check sw.js
+
+      - name: Validate manifest
+        run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('manifest ok')"
+
+      - name: Verify service worker cache entries exist
+        run: |
+          node -e "
+          const fs = require('fs');
+          const sw = fs.readFileSync('sw.js', 'utf8');
+          const block = sw.match(/APP_SHELL\s*=\s*\[([\s\S]*?)\]/);
+          if (!block) { console.error('APP_SHELL not found'); process.exit(1); }
+          const paths = [...block[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+          let bad = 0;
+          for (const p of paths) {
+            const rel = p === '/' ? 'index.html' : p.replace(/^\//, '');
+            if (!fs.existsSync(rel)) { console.error('missing: ' + p); bad++; }
+          }
+          if (bad) process.exit(1);
+          console.log('service worker shell ok (' + paths.length + ' entries)');
+          "

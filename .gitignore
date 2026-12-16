@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+
+# Gradle / Android 构建产物
+**/.gradle/
+**/build/
+**/local.properties
+**/.idea/
+*.iml
+*.apk
+*.aab
+*.hprof
+captures/
+
+# 发布签名（永不入库）
+*.jks
+*.keystore
+keystore.properties
+
+# Node
+node_modules/
+npm-debug.log*
+
+# 本地参考工程（第三方来源，不随仓库分发）
+omgym-main/
+
+# 研究抓取产物（临时浏览器缓存）
+research/.browsers/
+
+# AI 助手本地工作记忆（非项目交付物）
+.workbuddy-ai/
