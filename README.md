@@ -28,7 +28,8 @@ AI 教练支持训练后复盘、周报、月报、趋势分析、异常记录�
 | [docs/](docs/) | 数据模型、AI 隐私说明、发布检查清单 |
 | [android/README.md](android/README.md) | 构建环境、实现边界、功能细节 |
 | [pkg/GRADUS-design-spec.md](pkg/GRADUS-design-spec.md) | 视觉与交互规范 |
-| [LICENSE](LICENSE) | MIT（仅覆盖原创代码，见下方说明） |
+| [LICENSE](LICENSE) | MIT 许可证全文（标准文本，覆盖原创代码） |
+| [NOTICE.md](NOTICE.md) | 许可范围说明：哪些资源不在 MIT 覆盖范围内 |
 
 ## 构建与测试
 
@@ -63,10 +64,13 @@ npm start
 
 ## 第三方资源与许可
 
-本仓库代码以 MIT 许可证发布，但**许可证不覆盖**以下内容：
+本仓库**原创代码**以 [MIT 许可证](LICENSE)发布。`LICENSE` 保持标准 MIT 文本，以便被 GitHub 与依赖扫描工具正确识别；范围限定与第三方来源说明统一收录在 [NOTICE.md](NOTICE.md)。
+
+需要特别注意，**MIT 许可证不覆盖**以下内容：
 
 - `android/app/src/main/assets/exercises/` 下的动作图片与 `exercise_details.json` 中的讲解文本。这些资源从本地参考工程 `omgym-main` 筛选，其上游注释称抓取自 Hevy 动作库，仓库内未见明确授权声明。来源记录见 [EXERCISE_ASSETS_NOTICE.txt](android/app/src/main/assets/EXERCISE_ASSETS_NOTICE.txt)。
 - `research/` 目录及三份研究报告中的第三方页面、截图与应用商店评论。
 - `omgym-main/` 参考工程（未随仓库分发）。
+- 第三方依赖与 SDK（各自适用原许可证，多为 Apache 2.0）。
 
-分发 APK 或公开使用上述资源前，请自行确认使用权限。
+分发 APK 或公开使用上述资源前，请自行确认使用权限。详见 [NOTICE.md](NOTICE.md)。

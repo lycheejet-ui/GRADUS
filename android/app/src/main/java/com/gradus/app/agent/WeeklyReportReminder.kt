@@ -110,7 +110,7 @@ object WeeklyReportReminder {
             })
         }
         val openApp = PendingIntent.getActivity(
-            context, NOTIFICATION_ID, Intent(context, MainActivity::class.java),
+            context, NOTIFICATION_ID, Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN_INSIGHTS, true),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

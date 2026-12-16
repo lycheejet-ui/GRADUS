@@ -87,7 +87,7 @@
 
 ### Documentation
 
-- 新增 `ARCHITECTURE.md`（12 节）、`CHANGELOG.md`、`CONTRIBUTING.md`（11 节）、`LICENSE`（MIT，含适用范围说明）。
+- 新增 `ARCHITECTURE.md`（12 节）、`CHANGELOG.md`、`CONTRIBUTING.md`、`LICENSE`（标准 MIT 文本）、`NOTICE.md`（许可范围说明）。
 - 新增 `docs/data-model.md`：10 张表的字段级定义、索引、`RESTRICT` 与 `CASCADE` 的取舍理由、`timezoneId` 必填原因、schema 变更必做 6 步。
 - 新增 `docs/ai-privacy.md`：三种数据状态、两阶段发送、7 种任务的数据范围、三重截断上限、明确不发送的字段、传输层 7 项措施、凭证存储链路。
 - 新增 `docs/release-checklist.md`：4 项阻断项（迁移、恢复、资源授权、真实调用）、发布工程、设备兼容性、已验证项、最小动作序列。
@@ -97,6 +97,8 @@
 - 修正 `ARCHITECTURE.md` 凭证文件名（`gradus-ai-credentials` → `gradus-ai-credential.bin`，与 `CredentialStore` 实际值一致）。
 - 补全 `ARCHITECTURE.md` §5.5 计划校验的动作数量约束（1..8），此前遗漏。
 - 补全两份 README 的测试用例数量、模块清单与授权风险说明。
+- **拆分许可证结构**：`LICENSE` 改为纯标准 MIT 文本（21 行），移除其中附加的中文"适用范围说明"。原因：附加段落使 GitHub 将许可证识别为 `Other` 而非 `MIT`，徽章错误，且可能干扰 SPDX 与依赖扫描工具。移出的四项排除说明（动作图片与讲解文本、`research/` 研究资料、`omgym-main/`、第三方依赖与商标）迁入新建的 `NOTICE.md`。
+- 更新根 `README.md` 文档索引表，新增 `NOTICE.md` 条目，并将 `LICENSE` 描述改为"标准文本"；重写"第三方资源与许可"节，明确区分许可证正文与范围说明的职责。
 
 ### Tests
 
