@@ -87,10 +87,15 @@ fun GradusApp(repository: WorkoutRepository, startDestination: String = "home") 
             }
             composable("templates") {
                 TemplatesContent(viewModel(factory = factory), onBack = { nav.popBackStack() },
-                    onCreate = { nav.navigate("template-create") }, onStarted = { nav.navigate("workout") })
+                    onCreate = { nav.navigate("template-create") }, onStarted = { nav.navigate("workout") },
+                    onReorder = { id -> nav.navigate("template-order/${android.net.Uri.encode(id)}") })
             }
             composable("template-create") {
                 TemplateEditorContent(viewModel(factory = factory), viewModel(factory = factory),
+                    onBack = { nav.popBackStack() }, onSaved = { nav.popBackStack() })
+            }
+            composable("template-order/{templateId}", arguments = listOf(navArgument("templateId") { type = NavType.StringType })) { backStack ->
+                TemplateOrderContent(viewModel(factory = factory), templateId = requireNotNull(backStack.arguments?.getString("templateId")),
                     onBack = { nav.popBackStack() }, onSaved = { nav.popBackStack() })
             }
             composable("history") { HistoryContent(viewModel(factory = factory), onBack = { nav.popBackStack() }) }

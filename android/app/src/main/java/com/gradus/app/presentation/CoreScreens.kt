@@ -11,12 +11,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -74,7 +77,7 @@ fun HomeContent(vm: HomeViewModel, onWorkout: () -> Unit, onLibrary: () -> Unit,
         else state.templates.take(3).forEach { template ->
             GradusCard {
                 Text(template.template.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(template.exercises.joinToString(" · ") { it.exercise?.nameZh ?: "动作" }, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(template.exercises.sortedBy { it.part.position }.joinToString(" · ") { it.exercise?.nameZh ?: "动作" }, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedButton(onClick = { vm.startTemplate(template.template.id, onStarted = { onWorkout() }, onError = showError) }) { Text("开始这套训练") }
             }
         }
@@ -87,7 +90,7 @@ fun HomeContent(vm: HomeViewModel, onWorkout: () -> Unit, onLibrary: () -> Unit,
 }
 
 @Composable
-fun TemplatesContent(vm: HomeViewModel, onBack: () -> Unit, onCreate: () -> Unit, onStarted: () -> Unit) {
+fun TemplatesContent(vm: HomeViewModel, onBack: () -> Unit, onCreate: () -> Unit, onStarted: () -> Unit, onReorder: (String) -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -100,7 +103,8 @@ fun TemplatesContent(vm: HomeViewModel, onBack: () -> Unit, onCreate: () -> Unit
         state.templates.forEach { item ->
             GradusCard {
                 Text(item.template.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text(item.exercises.joinToString(" · ") { it.exercise?.nameZh ?: "动作" }, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(item.exercises.sortedBy { it.part.position }.joinToString(" · ") { it.exercise?.nameZh ?: "动作" }, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = { onReorder(item.template.id) }, modifier = Modifier.fillMaxWidth()) { Text("调整动作顺序") }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { vm.startTemplate(item.template.id, onStarted = { onStarted() }, onError = showError) }, modifier = Modifier.weight(1f)) { Text("开始训练") }
                     TextButton(onClick = { deleting = item.template.id }) { Icon(Icons.Default.DeleteOutline, null); Text("删除") }
@@ -117,29 +121,152 @@ fun TemplatesContent(vm: HomeViewModel, onBack: () -> Unit, onCreate: () -> Unit
 @Composable
 fun TemplateEditorContent(libraryVm: LibraryViewModel, homeVm: HomeViewModel, onBack: () -> Unit, onSaved: () -> Unit) {
     val library by libraryVm.state.collectAsStateWithLifecycle()
-    var name by remember { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var selectedIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
-    val selected = remember { mutableStateMapOf<String, Boolean>() }
+    var discard by remember { mutableStateOf(false) }
+    val exerciseById = library.exercises.associateBy { it.id }
+    val leave = {
+        if (!saving) {
+            if (name.isNotBlank() || selectedIds.isNotEmpty()) discard = true else onBack()
+        }
+        Unit
+    }
+    BackHandler(onBack = leave)
+    fun select(id: String, checked: Boolean) {
+        if (saving) return
+        if (checked && id !in selectedIds && selectedIds.size < 100) selectedIds = selectedIds + id
+        else if (!checked) selectedIds = selectedIds - id
+    }
+    fun move(index: Int, offset: Int) {
+        val destination = index + offset
+        if (!saving && index in selectedIds.indices && destination in selectedIds.indices) {
+            selectedIds = selectedIds.toMutableList().apply { add(destination, removeAt(index)) }
+        }
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PageHeading("新建模板", onBack)
-        OutlinedTextField(name, { name = it.take(80) }, Modifier.fillMaxWidth(), label = { Text("模板名称") }, singleLine = true)
-        OutlinedTextField(library.query, libraryVm::query, Modifier.fillMaxWidth(), label = { Text("搜索动作") }, singleLine = true)
-        Text("选择动作 · 已选 " + selected.values.count { it }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        PageHeading("新建模板", leave)
+        OutlinedTextField(name, { name = it.take(80) }, Modifier.fillMaxWidth(), label = { Text("模板名称") }, singleLine = true, enabled = !saving)
+        Text("训练顺序 · 已选 ${selectedIds.size} 个动作", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text("新选动作会加到末尾，使用上下箭头调整训练顺序。最多 100 个动作。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (selectedIds.isEmpty()) EmptyState("还没有选择动作", "从下方动作库选择今天的训练动作。")
+        selectedIds.forEachIndexed { index, id ->
+            key(id) {
+                val exercise = exerciseById[id]
+                TemplateOrderItem(
+                    name = exercise?.nameZh ?: "正在加载动作…",
+                    detail = exercise?.let { it.muscle + " · " + it.equipment }.orEmpty(),
+                    index = index, count = selectedIds.size, enabled = !saving,
+                    onMoveUp = { move(index, -1) }, onMoveDown = { move(index, 1) },
+                    onRemove = { select(id, false) },
+                )
+            }
+        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Button(onClick = {
+            saving = true
+            error = null
+            homeVm.createTemplate(name, selectedIds, { saving = false; onSaved() }, { saving = false; error = it })
+        }, enabled = !saving && name.isNotBlank() && selectedIds.isNotEmpty() && selectedIds.all { it in exerciseById }, modifier = Modifier.fillMaxWidth()) {
+            Text(if (saving) "正在保存…" else "保存模板")
+        }
+        HorizontalDivider()
+        Text("添加动作", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        OutlinedTextField(library.query, libraryVm::query, Modifier.fillMaxWidth(), label = { Text("搜索动作") }, singleLine = true, enabled = !saving)
+        if (library.filtered.isEmpty()) Text("没有找到动作，试试其他搜索词。", color = MaterialTheme.colorScheme.onSurfaceVariant)
         library.filtered.forEach { exercise ->
-            Row(Modifier.fillMaxWidth().clickable { selected[exercise.id] = selected[exercise.id] != true }.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(selected[exercise.id] == true, { selected[exercise.id] = it })
+            val checked = exercise.id in selectedIds
+            val selectable = !saving && (checked || selectedIds.size < 100)
+            Row(Modifier.fillMaxWidth().clickable(enabled = selectable) { select(exercise.id, !checked) }.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked, { select(exercise.id, it) }, enabled = selectable)
                 Column(Modifier.weight(1f)) {
                     Text(exercise.nameZh, fontWeight = FontWeight.SemiBold)
                     Text(exercise.muscle + " · " + exercise.equipment, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Button(onClick = {
-            saving = true
-            homeVm.createTemplate(name, selected.filterValues { it }.keys.toList(), { saving = false; onSaved() }, { saving = false; error = it })
-        }, enabled = !saving, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "正在保存…" else "保存模板") }
+    }
+    if (discard) AlertDialog(
+        onDismissRequest = { discard = false }, title = { Text("放弃新建模板？") },
+        text = { Text("模板名称、已选动作和顺序尚未保存。") },
+        confirmButton = { TextButton(onClick = { discard = false; onBack() }) { Text("放弃更改") } },
+        dismissButton = { TextButton(onClick = { discard = false }) { Text("继续编辑") } },
+    )
+}
+
+@Composable
+fun TemplateOrderContent(vm: TemplateOrderViewModel, templateId: String, onBack: () -> Unit, onSaved: () -> Unit) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    LaunchedEffect(templateId) { vm.load(templateId) }
+    LaunchedEffect(state.saved) {
+        if (state.saved) {
+            vm.savedNavigationHandled()
+            onSaved()
+        }
+    }
+    var discard by remember { mutableStateOf(false) }
+    val leave = {
+        if (!state.saving) {
+            if (state.changed) discard = true else onBack()
+        }
+        Unit
+    }
+    BackHandler(onBack = leave)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PageHeading("调整动作顺序", leave)
+        if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+        state.template?.let { template ->
+            Text(template.template.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text("使用上下箭头调整顺序，保存后从模板开始的训练将按此顺序排列。每个动作的目标组数、次数、重量和休息时间保持原值。", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val partsById = template.exercises.associateBy { it.part.id }
+            state.orderedPartIds.forEachIndexed { index, id ->
+                key(id) {
+                    val item = partsById.getValue(id)
+                    TemplateOrderItem(
+                        name = item.exercise?.nameZh ?: "未知动作",
+                        detail = "${item.part.targetSets} 组 × ${item.part.targetReps} 次 · ${number(item.part.targetWeightKg)} kg · 休息 ${item.part.restSeconds} 秒",
+                        index = index, count = state.orderedPartIds.size, enabled = !state.saving,
+                        onMoveUp = { vm.move(id, -1) }, onMoveDown = { vm.move(id, 1) },
+                    )
+                }
+            }
+            if (state.orderedPartIds.size < 2) Text("模板只有一个动作，无需调整顺序。", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(onClick = vm::save, enabled = state.changed && !state.saving, modifier = Modifier.fillMaxWidth()) {
+                Text(if (state.saving) "正在保存…" else "保存顺序")
+            }
+        }
+        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (!state.loading && state.template == null) OutlinedButton(onClick = vm::retry) { Text("重试") }
+    }
+    if (discard) AlertDialog(
+        onDismissRequest = { discard = false }, title = { Text("放弃顺序更改？") },
+        text = { Text("调整后的动作顺序尚未保存。") },
+        confirmButton = { TextButton(onClick = { discard = false; onBack() }) { Text("放弃更改") } },
+        dismissButton = { TextButton(onClick = { discard = false }) { Text("继续调整") } },
+    )
+}
+
+@Composable
+private fun TemplateOrderItem(
+    name: String,
+    detail: String,
+    index: Int,
+    count: Int,
+    enabled: Boolean,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    onRemove: (() -> Unit)? = null,
+) {
+    GradusCard {
+        Text("${index + 1}. $name", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onMoveUp, enabled = enabled && index > 0) { Icon(Icons.Default.ArrowUpward, "将${name}上移") }
+            IconButton(onClick = onMoveDown, enabled = enabled && index < count - 1) { Icon(Icons.Default.ArrowDownward, "将${name}下移") }
+            Spacer(Modifier.weight(1f))
+            if (onRemove != null) IconButton(onClick = onRemove, enabled = enabled) { Icon(Icons.Default.DeleteOutline, "从模板移除${name}") }
+        }
     }
 }
 

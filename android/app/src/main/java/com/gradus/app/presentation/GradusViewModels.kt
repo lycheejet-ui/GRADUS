@@ -257,6 +257,7 @@ class GradusViewModelFactory(application: Application) : ViewModelProvider.Facto
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T = when {
         modelClass.isAssignableFrom(HomeViewModel::class.java) -> HomeViewModel(repository) as T
+        modelClass.isAssignableFrom(TemplateOrderViewModel::class.java) -> TemplateOrderViewModel(repository) as T
         modelClass.isAssignableFrom(LibraryViewModel::class.java) -> LibraryViewModel(repository) as T
         modelClass.isAssignableFrom(WorkoutViewModel::class.java) -> WorkoutViewModel(repository) as T
         modelClass.isAssignableFrom(InsightsViewModel::class.java) -> InsightsViewModel(repository) as T

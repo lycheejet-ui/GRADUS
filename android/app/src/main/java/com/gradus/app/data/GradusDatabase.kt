@@ -87,6 +87,8 @@ interface TemplateDao {
     suspend fun getWithExercises(id: String): WorkoutTemplateWithExercises?
     @Insert suspend fun insert(template: WorkoutTemplateEntity)
     @Insert suspend fun insertParts(parts: List<TemplateExerciseEntity>)
+    @Update suspend fun update(template: WorkoutTemplateEntity)
+    @Query("DELETE FROM template_exercises WHERE templateId = :templateId") suspend fun deleteParts(templateId: String)
     @Query("DELETE FROM workout_templates") suspend fun clear()
     @Query("DELETE FROM workout_templates WHERE id = :id") suspend fun delete(id: String)
 }

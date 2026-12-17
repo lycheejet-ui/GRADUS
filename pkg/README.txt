@@ -1,9 +1,10 @@
 GRADUS — 图标与主界面设计包
 Every rep. One step higher.
 
-icon/                  应用图标：SVG（矢量源文件）+ PNG 1024/512/192
+icon/                  应用图标（v2，点对称台阶）：SVG（矢量源文件）+ PNG 1024/512/192
                        dark（深色）/ volt（荧光绿）/ light（亮色）三套；
                        带 -fullbleed 的是直角满版（上架 iOS / 安卓自适应图标用），其余为圆角版
+icon/android/          Android 自适应图标：前景 / 单色（Android 13 主题图标）/ 背景（#14181D），432×432 SVG + PNG
 screens-png/           深色主题界面稿 PNG（2x）：
                        00 品牌板 · 01 首页 · 02 训练记录 · 03 等级与成就 · 04 成长洞察
                        05 AI 教练 · 06 排行榜 · 07 动作库 · 08 个人主页 · 09 启动页

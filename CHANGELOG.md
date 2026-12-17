@@ -6,6 +6,27 @@
 
 ---
 
+## [0.3.0-beta] - 2026-12-17
+
+第三个版本，首个 beta 预发布版。在 `0.2.0` 的基础上新增训练模板动作排序、重做 launcher 图标体系，并简化 AI 教练的发送流程。`versionCode` 由 2 升至 3。
+
+### Added
+
+- Android 训练模板支持动作排序：创建时对已选动作上下移动，已有模板通过"调整动作顺序"修改并保存；从模板启动按保存顺序排列，保留动作 ID 与全部目标参数。新增 `presentation/TemplateOrderViewModel.kt`（84 行）。
+- 新增 `TemplateOrderingInstrumentedTest`（3 项）覆盖排序持久化、越界移动拒绝与保存后顺序一致；新增 `AiCoachViewModelTest`（19 项）覆盖授权拦截、任务上下文与取消路径。
+
+### Changed
+
+- Android launcher 使用新版点对称台阶图标，包含自适应前景、背景、Android 13 主题单色图标和旧版 launcher 图标（补全 `mipmap-mdpi` 至 `mipmap-xxhdpi` 共 4 档密度）。
+- AI 教练点击"发送"后直接构建上下文并请求，移除原始 JSON 请求确认弹窗；保留训练数据授权与建议模板保存确认，支持准备和联网阶段取消。
+- AI 隐私说明与开发约束同步改为主动发送和数据范围授权。
+
+### 验证
+
+- 单元测试 `testDebugUnitTest` 82 项通过（`0.2.0` 为 63 项）；设备测试 15 项通过（`0.2.0` 为 12 项）；`lintDebug` 0 error / 8 warning，8 条全部为依赖版本更新提示。
+
+---
+
 ## [0.2.0] - 2026-12-16
 
 第二个版本。在 `0.1.0` 的基础上补齐数据备份恢复与历史训练删除，并清理全部代码级 Lint 警告。`versionCode` 由 1 升至 2。

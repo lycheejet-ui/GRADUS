@@ -47,7 +47,7 @@ fun AiCoachScreen(repository: WorkoutRepository, modifier: Modifier = Modifier, 
     val context = LocalContext.current.applicationContext
     val factory = remember(repository, context) { AiCoachViewModel.Factory(context, repository) }
     val coachViewModel: AiCoachViewModel = viewModel(factory = factory)
-    LaunchedEffect(initialTask) { initialTask?.let(coachViewModel::selectTask) }
+    LaunchedEffect(initialTask) { initialTask?.let(coachViewModel::initializeTask) }
     AiCoachScreen(viewModel = coachViewModel, modifier = modifier)
 }
 
@@ -57,12 +57,12 @@ fun AiCoachScreen(viewModel: AiCoachViewModel, modifier: Modifier = Modifier) {
     var showSettings by remember { mutableStateOf(false) }
     // Credentials remain transient UI memory and never enter saved state or conversation messages.
     var keyDraft by remember { mutableStateOf("") }
-    val busy = state.preparing || state.sending
+    val busy = state.busy
 
     Column(modifier = modifier.verticalScroll(rememberScrollState()).imePadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("AI COACH", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
         Text("让训练数据变成下一步", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("根据你本次授权的资料分析训练。所有 AI 请求都由你确认发送。", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("输入问题后即可发送。开启训练数据授权后，会自动附带本次分析所需的训练摘要。", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         CoachCard {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -131,6 +131,12 @@ fun AiCoachScreen(viewModel: AiCoachViewModel, modifier: Modifier = Modifier) {
                 Switch(checked = state.includeTrainingContext, onCheckedChange = viewModel::setTrainingContext, enabled = !busy)
             }
         }
+        if (state.task == CoachTask.PLAN_GENERATION) {
+            CoachCard {
+                Text("和 AI 一起制定训练计划", fontWeight = FontWeight.SemiBold)
+                Text("先通过几轮对话了解你的目标和训练条件，再生成可保存的单次训练模板。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
 
         if (state.messages.isEmpty()) {
             CoachCard {
@@ -175,19 +181,20 @@ fun AiCoachScreen(viewModel: AiCoachViewModel, modifier: Modifier = Modifier) {
             value = state.question,
             onValueChange = viewModel::updateQuestion,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("想了解什么训练问题") },
+            label = { Text(if (state.task == CoachTask.PLAN_GENERATION) "回答教练的问题或补充训练需求" else "想了解什么训练问题") },
             enabled = !busy,
             minLines = 3,
             maxLines = 8,
         )
-        if (state.sending) {
+        if (state.preparing || state.sending) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator()
+                Text(if (state.preparing) "正在准备训练摘要…" else "教练正在回复…")
                 TextButton(onClick = viewModel::cancelRequest) { Text("取消请求") }
             }
         } else {
-            Button(onClick = viewModel::prepareSend, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = !state.preparing && state.question.isNotBlank()) {
-                Text(if (state.preparing) "正在准备本次摘要" else "查看并确认发送")
+            Button(onClick = viewModel::send, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = !busy && state.question.isNotBlank()) {
+                Text("发送")
             }
         }
         Text("AI 建议需要你结合自身情况判断。请求失败不会影响本地训练记录。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -214,24 +221,6 @@ fun AiCoachScreen(viewModel: AiCoachViewModel, modifier: Modifier = Modifier) {
                 }
             },
             dismissButton = { TextButton(onClick = viewModel::dismissPlanImportPreview) { Text("暂不保存") } },
-        )
-    }
-
-    state.sendPreview?.let { preview ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissPreview,
-            title = { Text("确认本次 AI 请求") },
-            text = {
-                Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("发送至 " + preview.destination)
-                    Text("模型 " + preview.model)
-                    Text(preview.question, fontWeight = FontWeight.SemiBold)
-                    Text(preview.dataPreview, style = MaterialTheme.typography.bodySmall)
-                    Text("确认后会将以上内容发送至所选服务，并可能产生 API 费用。", style = MaterialTheme.typography.bodySmall)
-                }
-            },
-            confirmButton = { Button(onClick = viewModel::confirmSend) { Text("确认发送") } },
-            dismissButton = { TextButton(onClick = viewModel::dismissPreview) { Text("返回编辑") } },
         )
     }
 }

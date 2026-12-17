@@ -139,6 +139,29 @@ class WorkoutRepository(private val db: GradusDatabase) {
         id
     }
 
+    suspend fun getTemplate(id: String): WorkoutTemplateWithExercises? = db.templates().getWithExercises(id)
+
+    /** A complete permutation preserves targets and IDs, while the transaction avoids position collisions. */
+    suspend fun reorderTemplateExercises(
+        templateId: String,
+        orderedPartIds: List<String>,
+        now: Long = System.currentTimeMillis(),
+    ) = db.withTransaction {
+        val template = db.templates().getWithExercises(templateId) ?: error("找不到这个训练模板，请返回模板列表。")
+        val parts = template.exercises.map { it.part }
+        require(orderedPartIds.size == parts.size && orderedPartIds.distinct().size == parts.size &&
+            orderedPartIds.toSet() == parts.map { it.id }.toSet()) {
+            "模板动作已发生变化，请返回后重新打开排序。"
+        }
+        if (orderedPartIds == parts.sortedBy { it.position }.map { it.id }) return@withTransaction
+        val byId = parts.associateBy { it.id }
+        // No table references template-part IDs. Reinsert the same rows in one transaction so
+        // swaps cannot violate the unique (templateId, position) index halfway through.
+        db.templates().deleteParts(templateId)
+        db.templates().insertParts(orderedPartIds.mapIndexed { index, id -> byId.getValue(id).copy(position = index) })
+        db.templates().update(template.template.copy(updatedAt = maxOf(now, template.template.updatedAt)))
+    }
+
     suspend fun deleteTemplate(id: String) = db.templates().delete(id)
 
     suspend fun addExerciseToActive(exerciseId: String): String = db.withTransaction {
