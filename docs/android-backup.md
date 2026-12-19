@@ -88,6 +88,6 @@ AI Provider、Base URL、模型、API Key、聊天内容及每周提醒设置不
 
 训练历史中展开记录后可确认删除已完成训练。对应动作、组和 XP 随外键级联移除，统计与成就根据剩余记录重算；仍达标成就的原 `unlockedAt` 保留。删除无法撤销，可使用事先导出的完整备份恢复至该快照，但会替换快照之后的本机数据。历史训练编辑尚未实现。
 
-2026-12-16 构建与自动化测试结果：`testDebugUnitTest` 63/63（其中备份解析 23 项、文件读取 3 项）、`connectedDebugAndroidTest` 12/12（其中备份往返与回滚 5 项、历史删除 2 项）、`assembleDebug` 与 `assembleDebugAndroidTest` 均 BUILD SUCCESSFUL、`lintDebug` 0 error / 8 warning / 0 hint。8 个警告全部为依赖与 Gradle 版本更新提示（1 条 `AndroidGradlePluginVersion`、4 条 `GradleDependency`、3 条 `NewerVersionAvailable`），无代码级警告。严格 JSON、解码后重名键拒绝及安全错误信息已通过解析测试。模拟器上另已通过系统文件选择器导出文件、重新选择该文件并打开恢复摘要、取消后返回资料页；覆盖恢复由隔离数据库的设备测试验证。
+2026-12-17 `0.3.0-beta` 构建与自动化测试结果：`testDebugUnitTest` 82/82（其中备份解析 23 项、文件读取 3 项）、`connectedDebugAndroidTest` 15/15（其中备份往返与回滚 5 项、历史删除 2 项、模板排序 3 项、仓储 5 项）、`assembleDebug` 与 `assembleDebugAndroidTest` 均 BUILD SUCCESSFUL、`lintDebug` 0 error / 8 warning / 0 hint。8 个警告全部为依赖与 Gradle 版本更新提示（1 条 `AndroidGradlePluginVersion`、4 条 `GradleDependency`、3 条 `NewerVersionAvailable`），无代码级警告。严格 JSON、解码后重名键拒绝及安全错误信息已通过解析测试。模拟器上另已通过系统文件选择器导出文件、重新选择该文件并打开恢复摘要、取消后返回资料页；覆盖恢复由隔离数据库的设备测试验证。备份相关的数据库 schema 与格式自 `0.2.0` 起未变化，`0.3.0-beta` 未改动本功能。
 
 不同云文件提供程序、真实换机/重装恢复、大文件与最低 API 真机，以及后续 Room Schema 迁移仍需验收；JSON 恢复不能代替数据库迁移。真实 AI 服务调用也仍需独立验证。

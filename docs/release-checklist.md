@@ -1,6 +1,6 @@
 # 发布检查清单
 
-面向"把 GRADUS 装到别人手机上"这一动作。当前状态为 `0.3.0-beta` 预发布版，**尚未达到可公开发布的状态**。
+面向"把 GRADUS 装到别人手机上"这一动作。最近发布为 `0.3.0-beta` 预发布版；当前代码为 `0.5.0-beta` 预览（未发布，v2 视觉系统部分落地），**尚未达到可公开发布的状态**。
 
 每项标注：
 
@@ -68,7 +68,7 @@ MIT 许可证**不覆盖**这些资源。公开分发 APK 前必须二选一：
 - `[ ]` 配置 release 签名（当前仅 debug 签名）
 - `[ ]` 配置 `signingConfigs` 与 `buildTypes.release`，密钥库不入库
 - `[ ]` 关闭 release 构建的 `isDebuggable`
-- `[x]` 确认 `versionCode` / `versionName` 递增策略 — 遵循语义化版本，功能新增升 minor 并同步 `versionCode`（`0.1.0`/1 → `0.2.0`/2 → `0.3.0-beta`/3）
+- `[x]` 确认 `versionCode` / `versionName` 递增策略 — 遵循语义化版本，功能新增升 minor 并同步 `versionCode`（`0.1.0`/1 → `0.2.0`/2 → `0.3.0-beta`/3 → `0.5.0-beta`/5 预览，未发布）
 - `[ ]` 生成并归档 mapping 文件（若启用混淆）
 - `[ ]` 确认 `allowBackup` 策略
 
@@ -114,17 +114,17 @@ MIT 许可证**不覆盖**这些资源。公开分发 APK 前必须二选一：
 
 ## 5. 已验证项
 
-以下为 2026-12-16 的完整验证结果：
+以下为 2026-12-17 `0.3.0-beta` 的完整验证结果：
 
-- `[x]` `testDebugUnitTest` — 63/63 通过
-- `[x]` `assembleDebug` — BUILD SUCCESSFUL
+- `[x]` `testDebugUnitTest` — 82/82 通过
+- `[x]` `assembleDebug` — BUILD SUCCESSFUL（APK 22,559,349 字节，SHA256 `d55a06e0…db0ecc9`）
 - `[x]` `assembleDebugAndroidTest` — BUILD SUCCESSFUL
 - `[x]` `lintDebug` — 0 error / 8 warning / 0 hint（8 条警告全部为依赖与 Gradle 版本更新提示：1 条 `AndroidGradlePluginVersion`、4 条 `GradleDependency`、3 条 `NewerVersionAvailable`；无代码级警告）
-- `[x]` `connectedDebugAndroidTest` — 12/12 通过（模拟器 `Medium_Phone_API_37.0`）
+- `[x]` `connectedDebugAndroidTest` — 15/15 通过（模拟器 `Medium_Phone_API_37.0`）
 
-单元测试分布：`TrainingBackupParserTest` 23、`AiResponseParserTest` 11、`TrainingInsightsTest` 8、`TrainingContextBuilderTest` 8、`TrainingRulesTest` 7、`BackupFileReaderTest` 3、`WeeklyReportReminderTest` 3。
+单元测试分布：`TrainingBackupParserTest` 23、`AiCoachViewModelTest` 19、`AiResponseParserTest` 11、`TrainingInsightsTest` 8、`TrainingContextBuilderTest` 8、`TrainingRulesTest` 7、`BackupFileReaderTest` 3、`WeeklyReportReminderTest` 3。
 
-设备测试覆盖：
+设备测试覆盖（15 项）：
 
 1. 重复完成训练不产生双倍 XP
 2. 空训练无法完成
@@ -138,25 +138,34 @@ MIT 许可证**不覆盖**这些资源。公开分发 APK 前必须二选一：
 10. 恢复后关闭并重开数据库，数据仍完整
 11. 删除已完成训练级联清理动作、组与 XP，并按剩余记录重算进度
 12. 历史删除拒绝进行中的训练
+13. 新建模板保持选择顺序并用于启动训练
+14. 模板排序持久化、保留目标参数且不影响进行中训练
+15. 非法或失败排序不破坏既有模板与目标值
 
 - `[x]` PWA `npm test` — 7/7 通过
-- `[x]` Service Worker 缓存路径检查
+- `[x]` Service Worker 缓存路径检查（`gradus-shell-v4`）
 - `[x]` manifest JSON 有效性
+
+当前代码 `0.5.0-beta` 预览（未发布，2026-12-19 00:40 报告）：单测 86/86 通过（`AiCoachViewModelTest` 23 项）；`lintDebug` 0 error / 5 warning / 0 hint；`assembleDebug` 与 `assembleDebugAndroidTest` 通过；调试 APK 23,079,207 字节，SHA256 `ae89ec4bffa7ed74c67015557f5e654932f2f0c3cc9bb75b8766e18a9be2f7d4`；设备测试源文件 18 项（新增模板增量导入 2 项、AI 计划导入保留重量 1 项）**尚未复跑**，不构成本发布基线的一部分。详见 [HANDOFF.md](../HANDOFF.md) §2。
 
 ## 6. 文档
 
 - `[x]` `README.md` — 项目概览、文档索引、构建命令、验证记录、许可范围
+- `[x]` `AGENTS.md` — Agent 工程约束、红线、验证命令、完成定义
+- `[x]` `HANDOFF.md` — 当前状态、未发布改动、v2 设计包、未验证项与下一步
 - `[x]` `ARCHITECTURE.md` — 分层、数据模型、AI 数据流、风险、扩展指引
-- `[x]` `CHANGELOG.md` — `0.3.0-beta` 变更记录
+- `[x]` `CHANGELOG.md` — `0.3.0-beta` 变更记录与 `[Unreleased]` 改动
 - `[x]` `CONTRIBUTING.md` — 环境、命令、约定、AI 硬约束
 - `[x]` `LICENSE` — 标准 MIT 文本（保持纯净，便于 GitHub / SPDX 正确识别）
 - `[x]` `NOTICE.md` — 许可范围说明：动作资源、研究资料、参考工程、第三方依赖均不在 MIT 覆盖内
 - `[x]` `.github/workflows/` — Android CI 与 PWA tests
 - `[x]` `docs/data-model.md` — 字段级数据模型
 - `[x]` `docs/android-backup.md` — Android JSON v1 格式、恢复流程与限制
-- `[x]` `docs/ai-privacy.md` — 数据边界说明
+- `[x]` `docs/ai-privacy.md` — 数据边界说明（含计划制定个人资料/收藏单独授权）
 - `[x]` `docs/release-checklist.md` — 本文
 - `[x]` `android/README.md` — Android 构建与实现边界
+- `[x]` `pkg/GRADUS-design-spec.md` — v1 设计规范（当前实现）
+- `[~]` `GRADUS-v2/GRADUS-design-spec.md` — v2 设计包已入库；主题/图标/递增柱/5 主 Tab 已落地 `0.5.0-beta` 预览，独立新页面与 ★ / 免断卡规则待确认、未实现
 - `[ ]` 应用内隐私说明页
 
 最后一项建议在公开发布前补上：`docs/ai-privacy.md` 的内容目前只在仓库里，用户安装 APK 后看不到。

@@ -8,6 +8,8 @@
 
 请先阅读：
 
+- `AGENTS.md` —— AI 编码 Agent 与维护者的工程约束、验证命令与完成定义
+- `HANDOFF.md` —— 当前交接状态、未发布改动、v2 设计包与下一步
 - `README.md` —— 项目概况与命令
 - `ARCHITECTURE.md` —— 分层结构、业务不变量、AI 数据流、**已知风险**
 - `CHANGELOG.md` —— 当前版本包含什么、未包含什么
@@ -44,10 +46,10 @@ PWA 部分**没有构建步骤**，也不需要 `npm install`。
 Android 命令均在 `android/` 目录下执行：
 
 ```sh
-./gradlew testDebugUnitTest          # JVM 单元测试（63 项）
+./gradlew testDebugUnitTest          # JVM 单元测试（发布基线 82 项；当前代码 86 项）
 ./gradlew assembleDebug              # 构建调试 APK
 ./gradlew lintDebug                  # Android Lint
-./gradlew connectedDebugAndroidTest  # 设备测试（12 项，需连接设备或模拟器）
+./gradlew connectedDebugAndroidTest  # 设备测试（发布基线 15 项，当前源文件 18 项，需连接设备或模拟器）
 ```
 
 产物位置：
@@ -77,7 +79,7 @@ cd android
 要求：
 
 - **单元测试全绿**，不允许跳过或注释掉失败用例。
-- **Lint 不新增警告**。当前基线为 `0 error / 8 warning`，无提示。8 条全部是依赖与构建工具版本更新提示（1 条 `AndroidGradlePluginVersion`、4 条 `GradleDependency`、3 条 `NewerVersionAvailable`），不含代码级问题。新增任何代码级警告或提示都应在合并前处理。
+- **Lint 不新增警告**。当前基线为 `0 error / 5 warning`，无提示。5 条全部是依赖与构建工具版本更新提示（1 条 `AndroidGradlePluginVersion`、1 条 `GradleDependency`、3 条 `NewerVersionAvailable`），不含代码级问题。新增任何代码级警告或提示都应在合并前处理。
 - **构建无警告新增**。
 
 涉及以下改动时，还需额外执行：
@@ -130,9 +132,9 @@ data、domain 不依赖任何上层
 
 修改 `ai/` 或 `agent/` 时，以下约束**不可破坏**，因为它们构成了产品对用户的承诺：
 
-1. **用户主动发送**。仅点击“发送”后才允许触网，不增加请求预览或二次发送确认弹窗。
-2. **训练数据须授权**。默认不附加训练摘要；开关与任务说明明确数据范围，要求训练上下文的任务在未授权时拦截。
-3. **模型输出永不可信**。任何来自模型的结构化数据都必须经过本地校验才允许落库；计划类输出还需用户二次确认。
+1. **用户主动发送**。仅点击“发送”或“生成训练选项”后才允许触网，不增加请求预览或二次发送确认弹窗。计划制定使用部位选择、动作勾选和重量调整，不要求用户输入对话文字。
+2. **数据须授权**。默认不附加训练摘要；开关与任务说明明确数据范围，要求训练上下文的任务在未授权时拦截。计划制定的个人资料与收藏动作由独立开关 `includeProfileContext` 控制（默认关闭），未开启时不得读取 `profile` 或收藏动作。
+3. **模型输出永不可信**。任何来自模型的结构化数据都必须经过本地校验才允许落库；计划类输出还需用户确认（勾选动作、调整重量并点击开始训练）后才写入模板。
 4. **仅 HTTPS**。不得放宽 `endpoint()` 中的协议、`userInfo`、`query`、`fragment` 检查，不得启用重定向跟随。
 5. **响应体与凭证不落日志**。错误信息使用固定文案，不拼接响应原文。
 6. **后台任务不读训练数据、不调 AI**。`agent/` 中的 Worker 只能发通知。
@@ -161,10 +163,11 @@ fun `自重动作计为有效组`() {
 
 ### 设备测试
 
-只有真正需要 Room 与 Android 运行时的逻辑才写 `androidTest/`。当前 12 项设备测试分布如下：
+只有真正需要 Room 与 Android 运行时的逻辑才写 `androidTest/`。`0.5.0-beta` 预览源文件的 18 项设备测试分布如下（`0.3.0-beta` 发布基线 15 项）：
 
 - `WorkoutRepositoryInstrumentedTest`（5 项）：重复完成幂等、空训练拦截、删组位置空洞、Room 关闭重开持久化、导出排除凭证。
 - `TrainingBackupInstrumentedTest`（5 项）：备份往返后整库替换且保留收藏/模板/进行中训练/XP、旧版备份兼容、损坏备份不改动现有数据、写入失败整体回滚、恢复后重开数据库仍持久。
+- `TemplateOrderingInstrumentedTest`（6 项，基线 3 项）：排序持久化、越界移动拒绝、保存后顺序一致；模板增量导入当前训练 2 项；AI 计划导入保留用户选定模板重量 1 项。
 - `WorkoutDeletionInstrumentedTest`（2 项）：删除已完成训练级联清理并重算进度、拒绝删除进行中训练。
 
 反过来，`data/TrainingBackupParser` 与数据库完全解耦，因此其 23 项格式与校验用例全部是 JVM 测试，不需要设备。
@@ -205,12 +208,15 @@ docs: 补充 ARCHITECTURE 中 AI 上下文边界说明
 
 | 变更 | 需要更新 |
 | --- | --- |
-| 新增/删除功能 | `README.md`、`CHANGELOG.md` 的 `[Unreleased]` 节 |
+| 任何实质改动 / 里程碑 | `HANDOFF.md`（状态、验证证据、下一步）、`CHANGELOG.md` 的 `[Unreleased]` 节 |
+| Agent 协作约束 / 阶段基线变化 | `AGENTS.md` |
+| 新增/删除功能 | `README.md`、`CHANGELOG.md` 的 `[Unreleased]` 节、`android/README.md` |
 | 分层、模块、数据流变化 | `ARCHITECTURE.md` |
-| 数据库 schema 变化 | `ARCHITECTURE.md` §4、`docs/data-model.md` |
-| AI 任务、窗口、校验规则变化 | `ARCHITECTURE.md` §5、`docs/ai-privacy.md` |
+| 数据库 schema 变化 | `ARCHITECTURE.md` §4、`docs/data-model.md` + Migration + 迁移测试 |
+| AI 任务、授权、窗口、校验规则变化 | `ARCHITECTURE.md` §5、`docs/ai-privacy.md` |
 | 依赖或工具链版本变化 | `ARCHITECTURE.md` §8、`android/README.md` 版本表 |
-| 测试数量变化 | `CHANGELOG.md`、`ARCHITECTURE.md` §8.2 |
+| 测试数量变化 | `CHANGELOG.md`、`ARCHITECTURE.md` §8.2、`CONTRIBUTING.md` §3/§7、`android/README.md`、`HANDOFF.md` |
+| 设计规范 / 设计包状态变化 | `ARCHITECTURE.md` §7、`README.md` 文档表、`HANDOFF.md` |
 
 `CHANGELOG.md` 遵循既有风格：**给出具体数字与文件位置**，不用"优化了一些性能问题"这类无法核验的表述。
 

@@ -1,13 +1,13 @@
 # GRADUS Android
 
-这是 GRADUS 的原生 Android 本地 MVP，使用 Kotlin、Jetpack Compose、Material 3、Navigation Compose、ViewModel、Coroutines/Flow、Room 与 WorkManager。界面使用 `../pkg/` 的 GRADUS 品牌与设计规范，支持深色和浅色外观。主要导航为训练、等级、教练、洞察和我的。
+这是 GRADUS 的原生 Android 本地 MVP，使用 Kotlin、Jetpack Compose、Material 3、Navigation Compose、ViewModel、Coroutines/Flow、Room 与 WorkManager。界面已落地 `../GRADUS-v2/` 的 v2 设计规范（"琥珀 + 递增柱"）预览：深/亮双主题 Token、琥珀启动图标、递增柱与六角徽章组件及 5 个主 Tab 视觉样式，支持深色和浅色外观。主要导航为训练、等级、教练、洞察和我的。v2 的独立新页面与 ★ / 免断卡规则尚未实现，详见 `../HANDOFF.md` §4。
 
 在 Android Studio 中打开本目录，安装对应 SDK 并使用 Gradle Wrapper。需要 JDK 17 或更高版本，Android Studio 自带的 JBR 可作为 Gradle JDK。SDK 路径可通过 Android Studio、未提交的 `local.properties` 或 `ANDROID_HOME` 设置。首次构建需要访问 Google Maven、Maven Central 和 Gradle 分发服务。
 
 | 构建项 | 当前配置 |
 | --- | --- |
 | 应用 ID | `com.gradus.app` |
-| 版本 | `0.3.0-beta`（`versionCode = 3`） |
+| 版本 | `0.5.0-beta` 预览（`versionCode = 5`，未发布）；最近发布 `0.3.0-beta`（`versionCode = 3`） |
 | 最低 Android 版本 | API 24 |
 | 目标 SDK | API 37 |
 | 编译 SDK | API 37.1 |
@@ -34,11 +34,15 @@ AGP 9.4.1 已内置 Kotlin 支持，根 `build.gradle.kts` 只声明 `com.androi
 
 调试 APK 的标准输出位置为 `app/build/outputs/apk/debug/app-debug.apk`。单元测试报告位于 `app/build/reports/tests/testDebugUnitTest/`，Lint 报告位于 `app/build/reports/lint-results-debug.html`。
 
-2026-12-16 验证结果：`testDebugUnitTest`（63 项）、`assembleDebug`、`assembleDebugAndroidTest` 和 `lintDebug` 全部通过。Lint 报告 0 个错误、8 个警告，无提示：8 条全部是依赖与 Gradle 版本更新提示（1 条 AGP、4 条 `GradleDependency`、3 条 `NewerVersionAvailable`），无代码级警告。模拟器（`Medium_Phone_API_37.0`）上的 12 项 `connectedDebugAndroidTest` 全部通过，调试 APK 已安装启动；系统文件选择器中的导出、恢复摘要与取消流程已在模拟器检查。设备测试覆盖重复完成与 XP、空训练和自重组、删除与重新添加、Room 关闭重开持久化、凭证排除、备份往返整库替换、旧版备份兼容、损坏备份不改动现有数据、写入失败整体回滚、恢复后重开数据库仍持久，以及历史删除级联清理与拒绝删除进行中训练。单元测试包括备份解析 23 项、文件读取 3 项和原有业务规则。
+2026-12-17 发布的 `0.3.0-beta` 验证结果：`testDebugUnitTest`（82 项）、`assembleDebug`、`assembleDebugAndroidTest` 和 `lintDebug` 全部通过。Lint 报告 0 个错误、8 个警告、0 个提示：8 条全部是依赖与 Gradle 版本更新提示（1 条 AGP、4 条 `GradleDependency`、3 条 `NewerVersionAvailable`），无代码级警告。模拟器（`Medium_Phone_API_37.0`）上的 15 项 `connectedDebugAndroidTest` 全部通过（仓储 5、备份往返与回滚 5、模板排序 3、历史删除 2）。设备测试覆盖重复完成与 XP、空训练和自重组、删除与重新添加、Room 关闭重开持久化、凭证排除、备份往返整库替换、旧版备份兼容、损坏备份不改动现有数据、写入失败整体回滚、恢复后重开数据库仍持久、历史删除级联清理与拒绝删除进行中训练，以及模板排序持久化/越界拒绝/保存顺序。单元测试包括备份解析 23 项、文件读取 3 项、AI 解析与上下文构建 19 项、AI 教练 ViewModel 19 项、本地洞察 8 项、业务规则 7 项与提醒 3 项。
+
+当前代码 `0.5.0-beta` 预览（未发布，2026-12-19 00:40 报告）：`testDebugUnitTest` **86/86** 通过（`AiCoachViewModelTest` 23 项）；`assembleDebug` 与 `assembleDebugAndroidTest` 通过；`lintDebug` **0 error / 5 warning / 0 hint**（1 条 AGP、1 条 `GradleDependency`、3 条 `NewerVersionAvailable`，无代码级警告）；调试 APK 23,079,207 字节，SHA256 `ae89ec4bffa7ed74c67015557f5e654932f2f0c3cc9bb75b8766e18a9be2f7d4`。设备测试源文件 18 项（`TemplateOrderingInstrumentedTest` 6、`TrainingBackupInstrumentedTest` 5、`WorkoutRepositoryInstrumentedTest` 5、`WorkoutDeletionInstrumentedTest` 2）**尚未复跑**。
 
 ## 功能范围
 
 当前训练流程支持开始自由训练、创建和删除模板、从模板开始、添加动作、增删组、完成或撤销组、编辑备注、保存并继续训练、结束或放弃训练。模板创建时可调整已选动作顺序，新选动作追加到末尾；已有模板可通过“调整动作顺序”入口修改并保存，启动训练会按保存顺序排列。排序保留原动作 ID、目标组数/次数/重量与休息时间。创建页的目标组数/次数等仍使用默认值。启动时可带入同一动作的历史重量与次数。新组复制上一组重量和次数。完成有效组后启动休息计时，重新打开训练时按完成时间恢复剩余秒数。
+
+训练中可把模板**增量导入当前训练**：只追加当前训练缺少的动作并排在末尾，新动作沿用该动作历史重量/次数或模板目标值；未动过的自由训练采纳模板名称与 `templateId`，已有记录的训练保留标题、备注与已录组；重复导入幂等，失败整体回滚。模板列表支持按训练部位筛选（胸/背/腿/肩/臂/核心等），从训练页或模板页可进入“按训练部位选模板”选择模式导入。首页、模板页与训练页提供 AI 教练建模板入口，历史非空时首页显示 AI 复盘入口。AI 计划制定改为选择式流程：选部位后生成可勾选动作和可调整重量；用户确认开始后直接创建或续接训练。AI 计划导入保留用户选定重量，普通模板导入仍优先沿用历史数据。
 
 动作库包含 53 个内置动作，支持中英文与别名搜索、肌群筛选、收藏、自定义动作创建与删除。组记录支持工作组、热身组和力竭组，可填写 RPE/RIR。有效组允许零公斤自重训练，次数必须大于零。
 
@@ -55,7 +59,7 @@ AGP 9.4.1 已内置 Kotlin 支持，根 `build.gradle.kts` 只声明 `com.androi
 | `app/src/main/java/com/gradus/app/presentation/` | 页面、导航、页面状态、备份预览/恢复与提醒设置 |
 | `app/src/main/java/com/gradus/app/ai/` | Provider、凭证、有界上下文构建、直接发送、回复解析与模板建议校验 |
 | `app/src/main/java/com/gradus/app/agent/` | WorkManager 每周提醒（只发通知，不读数据、不调 AI） |
-| `app/src/main/java/com/gradus/app/ui/theme/` | 颜色、字体、尺寸与通用组件 |
+| `app/src/main/java/com/gradus/app/ui/theme/` | v2 语义颜色、字体、尺寸与 4 个通用组件（递增柱等母题组件在 `presentation/StepBars.kt`） |
 | `app/src/test/` | 业务规则、洞察、AI 解析与上下文构建、提醒时间计算单元测试 |
 | `app/src/androidTest/` | Room 仓储和真实持久化的设备测试 |
 
@@ -75,7 +79,7 @@ Room 数据库 `gradus.db` 当前为初始版本 1，包含动作、收藏、训
 
 训练摘要由 `ai/TrainingContext.kt` 构建，强制三重上限：每期最多 16 次训练、每次最多 16 个动作、每动作最多 20 组。周报/月报/趋势/异常分别使用 7/30/28/30 天窗口，异常任务附 60 天基线；复盘任务取最近一次训练加 56 天内最多 4 次共享动作训练。每次请求还固定附加 `interpretationLimits` 字段，向模型声明数据局限（无计划日程故不能推断漏练、候选异常不得自动修改记录、零重量不单独判错）。
 
-计划建议会附带允许的内置动作目录。模型返回的 JSON 必须通过动作目录、`sets` 1..6、`reps` 1..30、`weightKg` 0..1000、`restSeconds` 0..600、去重与类型严格性校验，通过后仍需用户再次确认才写入训练模板。每次还会附带本会话最近最多八条消息，每条截断至 1800 字符。
+计划制定是选择式请求：用户选择肌群后点“生成训练选项”，无需输入对话文字，也不附带以前的教练对话。动作目录包含内置动作，以及单独授权后加入的已收藏自定义动作（共取 60 个；收藏优先排序）。个人资料（`includeProfileContext`）和训练记录（`includeTrainingContext`）分别默认关闭，授权后才读取并发送。返回 JSON 经严格校验后，用户可勾选动作并按 2.5 kg 调整重量；有训练记录授权时才根据近期工作组建议起始重量，否则由用户自行选择。点“按所选动作和重量开始训练”会把所选动作和重量保存为模板、导入当前训练并打开训练页。
 
 Provider 仅接受 HTTPS，拒绝含 `userInfo`、`query`、`fragment` 的地址，不跟随重定向，响应体上限 1 MB，处理连接失败、HTTP 错误、超时、取消和格式错误。响应内容与凭证不会写入日志或错误信息。
 

@@ -56,7 +56,9 @@
 
 这些组件的许可证（多为 Apache License 2.0）**优先于**本仓库的 MIT 条款，不受本仓库许可证变更影响。
 
-"GRADUS" 名称与品牌图标（`pkg/`、`public/assets/`）为本项目所有。MIT 许可证授予的是代码使用权利，不构成商标授权——衍生分发不得暗示与原项目存在官方关联或背书。
+"GRADUS" 名称与品牌图标（`pkg/`、`GRADUS-v2/`、`android/` launcher 图标、`public/assets/`）为本项目所有。MIT 许可证授予的是代码使用权利，不构成商标授权——衍生分发不得暗示与原项目存在官方关联或背书。
+
+`pkg/redesign-v2/fonts/` 中的 `Inter-var.woff2` 与 `SpaceGrotesk-var.woff2` 分别来自 Inter 与 Space Grotesk 字体项目，适用 **SIL Open Font License 1.1**，不适用本仓库的 MIT 条款；它们仅用于 v2 设计探索脚本，不是 Android 应用资源。`GRADUS-v2/` 与 `pkg/redesign-v2/` 内的界面稿、图标与截图为本项目原创设计素材，归本项目所有。
 
 ---
 

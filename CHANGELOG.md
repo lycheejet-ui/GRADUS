@@ -6,6 +6,35 @@
 
 ---
 
+## [Unreleased]
+
+2026-12-17 起的功能改动（已提交到 `main`，**尚未发布**）；验证状态与收尾步骤见 `HANDOFF.md` §2。
+
+### Added
+
+- **AI 教练计划制定支持单独授权个人资料与收藏**：新增 `AiCoachState.includeProfileContext`（默认关闭，仅 `PLAN_GENERATION` 生效）与 `setProfileContext()`。开启后读取个人资料（`goal`、`weeklyTarget`、`units`→`preferredWeightUnit`、可选 `bodyWeightKg`）与收藏动作中文名称，动作目录包含已收藏的自定义动作并优先排序（共取 60 个）；关闭时不读取 `profile` 与收藏，系统提示明确声明未授权。`AiCoachViewModelTest` 新增 `planGenerationOnlyReadsProfileAndFavoritesAfterSeparateConsent` 等断言（19 → 23 项）。
+- **训练模板增量导入当前训练**：新增 `WorkoutRepository.importTemplateIntoActiveWorkout(templateId)`，仅追加当前训练缺少的动作并排在末尾，新动作沿用历史重量/次数或模板目标值；未动过的自由训练采纳模板名称与 `templateId`，已有记录的训练保留标题、备注与已录组；重复导入幂等，失败整体回滚。新增设备测试 3 项（`TemplateOrderingInstrumentedTest` 3 → 6 项，未复跑）。
+- **模板按训练部位筛选与选择模式**：模板列表新增肌群筛选（胸/背/腿/肩/臂/核心及其他肌群）；新增 `template-picker` 路由与选择模式（"按训练部位选模板" → "导入这套训练"）。
+- **AI 教练入口**：首页新增"让 AI 教练帮我建立训练模板"与历史非空时的"查看 AI 训练建议"卡片；模板页、训练页空状态与训练中均新增 AI 建模板入口与模板导入入口。
+- **AI 计划改为选择式流程**：`AiCoachScreen` 提供胸/背/腿/肩/臂/核心选择、个人资料与训练记录的分开授权、动作勾选及重量加减；“按所选动作和重量开始训练”会确认并保存所选模板、创建或续接训练后直接导入。计划页不要求用户打字。
+- **计划模板保存后自动导入**：`AiCoachViewModel.savedTemplateIds` 事件在模板保存成功后发出；教练页从训练页或 `template-picker` 进入时，`GradusApp` 自动调用 `importTemplate` 导入当前训练并返回训练页，失败以 Toast 提示。
+- **GRADUS-v2 视觉系统预览版（`0.5.0-beta`，`versionCode = 5`）**：落地"琥珀 + 递增柱"深/亮双主题 Token（`ui/theme/Color.kt`、`Theme.kt`、`Dimensions.kt`、`Type.kt`）、v2 琥珀色启动图标（`drawable/ic_launcher_*` 与 5 档 `mipmap-*/ic_launcher.png`）、递增柱与六角徽章组件（`presentation/StepBars.kt`），并升级底部导航与 5 个主 Tab 视觉样式（`GradusApp.kt`、`CoreScreens.kt`、`ProgressScreens.kt`、`AiCoachScreen.kt`、`GradusViewModels.kt`）；未改动 `TrainingRules.kt` 与 Room `version = 1`（Lv7 ★ 与免断卡待确认）。
+- **v2 设计包入库**：新增 `GRADUS-v2/`（98 个文件，约 4.4 MB：`GRADUS-design-spec.md`、深/亮 17 屏 HTML+PNG、三套配色图标与 Android 自适应图标）与 `pkg/redesign-v2/`（设计探索脚本、3 套配色稿与 `fonts/` 下 Inter / Space Grotesk woff2，约 2.7 MB）；`NOTICE.md` 补充设计素材与字体的许可说明。
+
+### Changed
+
+- `PLAN_GENERATION` 从多轮文字访谈改为按训练部位一次生成动作选项；只有训练记录授权后才用历史工作组建议重量。没有可靠记录时重量留给用户调整，不从体重推断力量。
+- 动作目录不再限于内置动作：授权收藏时包含已收藏的自定义动作。
+
+### Verification
+
+- 2026-12-19 00:40：`testDebugUnitTest` **86/86** 通过（0 失败 0 跳过；`AiCoachViewModelTest` 23 项）；`lintDebug` **0 error / 5 warning / 0 hint**（1 条 `AndroidGradlePluginVersion`、1 条 `GradleDependency`、3 条 `NewerVersionAvailable`，均为版本更新提示，0 代码级警告）；`assembleDebug` 与 `assembleDebugAndroidTest` 通过。
+- 2026-12-19 00:40：构建 `0.5.0-beta` 调试 APK（`android/app/build/outputs/apk/debug/app-debug.apk`），**23,079,207 字节**，SHA256 `ae89ec4bffa7ed74c67015557f5e654932f2f0c3cc9bb75b8766e18a9be2f7d4`（本地产物，未发布）。
+- **未复验**：`connectedDebugAndroidTest`（源文件 18 项：`TemplateOrderingInstrumentedTest` 6、`TrainingBackupInstrumentedTest` 5、`WorkoutRepositoryInstrumentedTest` 5、`WorkoutDeletionInstrumentedTest` 2）。
+- 文档同步：`AGENTS.md`、`HANDOFF.md`、`README.md`、`ARCHITECTURE.md`、`CONTRIBUTING.md`、`android/README.md`、`docs/ai-privacy.md`、`docs/android-backup.md`、`docs/release-checklist.md`、`NOTICE.md`。
+
+---
+
 ## [0.3.0-beta] - 2026-12-17
 
 第三个版本，首个 beta 预发布版。在 `0.2.0` 的基础上新增训练模板动作排序、重做 launcher 图标体系，并简化 AI 教练的发送流程。`versionCode` 由 2 升至 3。

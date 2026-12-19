@@ -2,9 +2,11 @@
 
 本文描述 GRADUS 当前代码的实际结构、边界与约束。凡是标注"未实现"的，均为当前确实不存在的功能，不是文档遗漏。
 
-- 适用版本：`0.3.0-beta`（`versionCode = 3`）
+- 当前代码版本：`0.5.0-beta` 预览（`versionCode = 5`，**未发布**）；已发布基线为 `0.3.0-beta`（`versionCode = 3`）
 - 主交付：`android/` 原生应用
 - 保留的第二实现：根目录 PWA（`app/` + `index.html` + `sw.js`）
+- 同步状态：本文相关章节已同步至 `0.5.0-beta` 预览；发布基线与未验证项见 [HANDOFF.md](HANDOFF.md)
+- 设计包：v2（`GRADUS-v2/`，规范 `GRADUS-v2/GRADUS-design-spec.md`）已入库，**主题 Token、图标、递增柱组件与 5 个主 Tab 已落地 `0.5.0-beta` 预览**；独立新页面与 ★ / 免断卡规则尚未实现（仍待确认）
 
 ---
 
@@ -12,7 +14,7 @@
 
 GRADUS 是本地优先（local-first）的训练记录与 AI 辅助分析应用。三个设计前提决定了全部架构取舍：
 
-1. **无账号、无云同步**。全部数据留在设备上。唯一的出网行为是用户点击发送的 AI 请求。
+1. **无账号、无云同步**。全部数据留在设备上。唯一的出网行为是用户主动点击“发送”或“生成训练选项”后发起的 AI 请求。
 2. **AI 是可选的分析层，不是数据通路**。没有 API Key 时所有训练功能照常工作。
 3. **洞察必须可解释**。能被本地计算的结论不交给模型；交给模型的数据必须遵守界面说明的范围与授权。
 
@@ -60,7 +62,7 @@ app/src/main/java/com/gradus/app/
 | --- | --- |
 | `Entities.kt` | 10 个 `@Entity` + 4 个 `@Relation` 聚合类 |
 | `GradusDatabase.kt` | `RoomDatabase` 定义与 9 个 DAO 接口 |
-| `WorkoutRepository.kt` | 训练、历史删除、备份快照与事务恢复 |
+| `WorkoutRepository.kt` | 训练、历史删除、模板增量导入、备份快照与事务恢复 |
 | `TrainingBackupParser.kt` | 与数据库独立的 JSON v1 解析和完整性校验 |
 | `BackupFileReader.kt` | 受大小限制的 UTF-8 流读取 |
 | `ExerciseCatalog.kt` | 53 个内置动作的静态定义 |
@@ -97,15 +99,17 @@ fun streakSummary(trainingDates: Collection<LocalDate>, today: LocalDate): Strea
 
 ### 3.3 `presentation/` — 界面
 
-| 文件 | 职责 |
-| --- | --- |
-| `GradusApp.kt` | Navigation Compose 图，5 个底部 Tab |
-| `CoreScreens.kt` | 训练、动作库、训练详情、模板编辑 |
-| `ProgressScreens.kt` | 历史查看/删除、等级、洞察、我的 |
-| `GradusViewModels.kt` | 训练、资料与洞察的 ViewModel 及工厂 |
-| `TrainingBackupViewModel.kt` | 文件读写、恢复预览和确认状态；跨配置变化保留待恢复内容 |
-| `TrainingBackupSettings.kt` | 文件选择、恢复摘要与覆盖确认 |
-| `WeeklyReportReminderSettings.kt` | 提醒设置卡片 |
+| 文件 | 职责 | 备注 |
+| --- | --- | --- |
+| `GradusApp.kt` | Navigation Compose 图，5 个底部 Tab + `template-picker` 路由 | 教练页按来源路由（`workout` / `template-picker`）注入模板保存回调，自动导入当前训练 |
+| `CoreScreens.kt` | 首页、模板列表（部位筛选/选择模式）、训练页、动作库、训练详情、模板编辑 | 首页/模板页/训练页含 AI 教练入口 |
+| `ProgressScreens.kt` | 历史查看/删除、等级、洞察、我的 | — |
+| `GradusViewModels.kt` | 训练、资料与洞察的 ViewModel 及工厂 | `HomeViewModel.importTemplate()` 调用仓储增量导入 |
+| `TemplateOrderViewModel.kt` | 模板动作排序状态与保存（84 行） | 0.3.0-beta 新增 |
+| `TrainingBackupViewModel.kt` | 文件读写、恢复预览和确认状态；跨配置变化保留待恢复内容 | — |
+| `TrainingBackupSettings.kt` | 文件选择、恢复摘要与覆盖确认 | — |
+| `WeeklyReportReminderSettings.kt` | 提醒设置卡片 | — |
+| `StepBars.kt` | v2 递增柱（步进条）、周连续条与六角徽章组件 | 0.5.0-beta 新增 |
 
 **无 DI 框架**。依赖通过 `GradusViewModelFactory` 手工构造；`AiCoachViewModel` 有独立 `Factory`，因为它需要额外的 `CredentialStore`。
 
@@ -115,7 +119,9 @@ fun streakSummary(trainingDates: Collection<LocalDate>, today: LocalDate): Strea
 composable("coach?task={task}") { ... }
 ```
 
-洞察页的四个 AI 跳转按钮正是通过这个带参路由，把 `WEEKLY_REPORT` / `POST_WORKOUT_REVIEW` / `TREND_ANALYSIS` / `ANOMALY_SCAN` 直接带入教练页，省去用户手动选任务。
+洞察页的四个 AI 跳转按钮正是通过这个带参路由，把 `WEEKLY_REPORT` / `POST_WORKOUT_REVIEW` / `TREND_ANALYSIS` / `ANOMALY_SCAN` 直接带入教练页，省去用户手动选任务。计划制定从首页、模板页或训练页进入后，用户选择训练肌群并点“生成训练选项”；计划卡提供动作勾选和重量调整，点“按所选动作和重量开始训练”即确认方案、保存模板并进入本次训练。
+
+任意计划制定路由进入教练页时，导航层传入 `onTemplateSaved` 回调：用户确认开始后，经 `AiCoachViewModel.savedTemplateIds` 事件创建或续接自由训练，再调用 `HomeViewModel.importTemplate(preferTemplateTargets = true)`，以用户选定的动作和重量导入并打开训练页。普通模板导入继续使用历史重量预填。
 
 **状态管理**：全部用 `StateFlow`。训练页的备注写入做了 350 ms 防抖；休息计时在重新进入时按 `completedAt` 恢复剩余秒数；组完成状态通过 `completionOverrides` + `Mutex` 处理并发点击。
 
@@ -126,7 +132,7 @@ composable("coach?task={task}") { ... }
 | `AiProvider.kt` | OpenAI 兼容 HTTP 客户端 + 响应解析器 |
 | `CredentialStore.kt` | API Key 的 AES-GCM 加密存储 |
 | `TrainingContext.kt` | 有界训练摘要构建 |
-| `AiCoachViewModel.kt` | 直接发送、计划解析与导入 |
+| `AiCoachViewModel.kt` | 直接发送、计划解析与导入、个人资料/收藏授权（`includeProfileContext`）、`savedTemplateIds` 事件 |
 | `AiCoachScreen.kt` | 教练页 UI |
 
 ### 3.5 `agent/` — 后台提醒
@@ -211,7 +217,9 @@ AiResponseParser.parse()
     └─ 其他 → 直接展示
 ```
 
-任务与数据授权开关说明本次请求的数据范围，服务设置提供发送目标和模型。点击“发送”后直接请求，不再展示原始 JSON 或要求二次发送确认。准备与网络阶段均可取消，进行中阻止重复发送；保存 AI 建议模板仍需单独确认。
+任务与数据授权开关说明本次请求的数据范围，服务设置提供发送目标和模型。点击“发送”或“生成训练选项”后直接请求，不再展示原始 JSON 或要求二次发送确认。准备与网络阶段均可取消，进行中阻止重复发送；计划经过本地校验后展示可勾选的动作与可调重量，用户点击开始训练即明确确认并保存模板。
+
+计划制定（`PLAN_GENERATION`）有两个互相独立的授权开关：训练记录（`includeTrainingContext`）与个人资料/收藏（`includeProfileContext`），均默认关闭。后者仅对计划制定生效：开启后才读取个人资料与收藏动作名称，并允许已收藏的自定义动作进入动作目录；关闭时不读取 `profile` 或收藏。
 
 ### 5.2 七种任务与上下文窗口
 
@@ -223,7 +231,7 @@ AiResponseParser.parse()
 | `MONTHLY_REPORT` 训练月报 | 是 | 近 30 天 vs 前 30 天 |
 | `ANOMALY_SCAN` 异常记录检查 | 是 | 近 30 天 + 60 天基线 |
 | `TREND_ANALYSIS` 长期趋势 | 是 | 近 28 天 vs 前 28 天 |
-| `PLAN_GENERATION` 计划建议 | 可选 | 近 30 天摘要 + 内置动作目录 |
+| `PLAN_GENERATION` 计划建议 | 可选 | 近 30 天摘要 + 动作目录（内置 + 已收藏自定义，共 60 个）；个人资料与收藏需单独授权 |
 
 `requiresTrainingContext = true` 的任务在未开启授权时会被**直接拦截**，不会静默降级为无数据请求。
 
@@ -240,7 +248,9 @@ AiResponseParser.parse()
 
 这是把"分析器的诚实性"编码进 prompt，避免模型基于缺失信息编造结论。
 
-此外每次附带本会话最近 ≤8 条消息，每条截断至 1800 字符。
+自由提问与分析任务每次附带本会话最近 ≤8 条消息，每条截断至 1800 字符。计划制定是一次选择式请求，不附带之前的教练对话；请求只含所选肌群和本次授权的数据。
+
+计划制定在 `includeProfileContext` 开启时还会附带 `profileShared: true`、`goal`、`weeklyTarget`、`preferredWeightUnit`（来自 `profile.units`）、可选 `bodyWeightKg` 与 `favoriteExercises`（收藏动作的 `nameZh` 列表）；未开启时不读取 `profile` 或收藏，系统提示声明未授权。动作目录优先排列收藏动作、包含已收藏的自定义动作，按名称排序后共取 60 个。
 
 ### 5.4 传输层约束
 
@@ -268,7 +278,7 @@ AiResponseParser.parse()
 | 缺字段 | 拒绝 |
 | 类型欺骗 | 拒绝 `3.0` 这类小数整数、拒绝 `"3"` 这类字符串数字 |
 
-通过校验后仍然**不作为最终结果**：先展示为待评估内容，用户第二次确认才写入 `workout_templates`。因此从模型输出到数据库之间有两道独立关卡。
+通过校验后先展示可编辑建议：用户可逐项勾选动作、每次以 2.5 kg 调整重量。确认“按所选动作和重量开始训练”后，才写入 `workout_templates`，随后创建或续接本次训练并导入所选动作。AI 计划导入使用模板目标重量，不用仓储的普通历史重量预填覆盖用户选择；普通模板导入仍沿用最近训练数据。写入与导入分别由仓储事务保护。
 
 ### 5.6 凭证保护
 
@@ -308,17 +318,25 @@ noBackupFilesDir/gradus-ai-credential.bin
 
 ## 7. 设计系统
 
-规范文件为 `pkg/GRADUS-design-spec.md` v1.0。
+当前 Android 实现（`0.5.0-beta` 预览）使用规范 v2 `GRADUS-v2/GRADUS-design-spec.md`（"琥珀 + 递增柱"）：
 
 | Token | 深色 | 亮色 |
 | --- | --- | --- |
-| accent | `#D4FF3A`（Volt） | `#4F6B00`（Moss） |
+| bg | `#151312` | `#FFF8F3` |
+| surface / surface-2 / surface-3 | `#1D1B1A` / `#2A2725` / `#3A3633` | `#F7EDE3` / `#EBDFD3` / `#DCD0C3` |
+| accent | `#FCBA58` | `#825500` |
+| on-accent | `#2B1A00` | `#FFFFFF` |
+| text / text-muted | `#EBE2DA` / `#A8A29B` | `#1F1B16` / `#5F574E` |
 
-`Color.kt` 定义语义 token 并通过 `GradusTokens` `CompositionLocal` 向下传递，组件不硬编码颜色。`Components.kt` 只提供 4 个通用组件：`GradusCard`、`SectionTitle`、`Metric`、`EmptyState`。
+`Color.kt` 定义语义 token，并通过 `GradusTokens` `CompositionLocal` 传递 Material `colorScheme` 之外的扩展色（`navBackground`、`barIdle`、`accentTint`、`accentDim`、`surface2`、`iconLightPart`）；组件不硬编码颜色。`Components.kt` 只提供 4 个通用组件：`GradusCard`、`SectionTitle`、`Metric`、`EmptyState`。v2 母题组件（递增柱、周连续条、六角徽章）放在 `presentation/StepBars.kt`，不并入通用组件。
 
-**已知且有意为之的偏差**：规范要求 Space Grotesk / Inter，但仓库中没有字体文件，`Type.kt` 将全部字族降级为 `FontFamily.SansSerif`，字号与字重体系完整保留。这是资源缺失下的取舍，不是遗漏。若要真正落地规范字体，需将字体文件放入 `res/font/` 并修改 `Type.kt`。
+v1 规范（`pkg/GRADUS-design-spec.md`，Volt `#D4FF3A` / Moss `#4F6B00`）已被 v2 取代，仅作为历史参考保留。`pkg/redesign-v2/` 是 v2 前期设计探索工作区（脚本化生成，3 套配色）；最终交付以 `GRADUS-v2/` 为准。
 
-另有一处细节：`SectionTitle` 会检测标题字符是否 `code > 127`（即含中文），若是则将字距归零——中文标题在 Space Grotesk 风格的字距下会显得散乱。
+**已落地与未落地**：`0.5.0-beta` 已实现 v2 主题 Token、琥珀启动图标（自适应前景/背景/单色与 5 档 mipmap）、`StepBars.kt` 组件及 5 个主 Tab 的视觉样式；v2 设计稿中的独立启动页、3 步新手引导、独立设置页、个人纪录页、训练计划编辑页、等级页 Apex 状态、免断卡胶囊/斜纹**尚未实现**，`TrainingRules` 也没有 Lv7 之后 ★、免断卡、计划休息日不断连续规则，均待用户确认，详见 [HANDOFF.md](HANDOFF.md) §4。
+
+**已知且有意为之的偏差**：规范要求 Space Grotesk / Inter，但 Android 未打包字体二进制，`Type.kt` 将全部字族降级为 `FontFamily.SansSerif`，字号与字重体系按 v2 保留。这是资源缺失下的取舍，不是遗漏。若要真正落地规范字体，需将字体文件放入 `res/font/` 并修改 `Type.kt`（`pkg/redesign-v2/fonts/` 中的 woff2 仅用于设计脚本，不是 Android 字体资源，且需随附 OFL 许可）。
+
+另有一处细节：`SectionTitle` 会检测标题字符是否 `code > 127`（即含中文），若是则将字距归零——中文标题在拉丁风格的字距下会显得散乱。
 
 ---
 
@@ -342,32 +360,34 @@ noBackupFilesDir/gradus-ai-credential.bin
 
 | 类型 | 数量 | 位置 |
 | --- | --- | --- |
-| JVM 单元测试 | **63** | `app/src/test/` |
-| 设备测试 | **12** | `app/src/androidTest/` |
+| JVM 单元测试 | **86**（`0.3.0-beta` 基线 82） | `app/src/test/` |
+| 设备测试 | 源文件 **18**（`0.3.0-beta` 基线 15，待复跑） | `app/src/androidTest/` |
 | PWA 测试 | **7** | `tests/domain.test.js` |
 
-单元测试分布：`TrainingBackupParserTest` 23、`AiResponseParserTest` 11、`TrainingInsightsTest` 8、`TrainingContextBuilderTest` 8、`TrainingRulesTest` 7、`BackupFileReaderTest` 3、`WeeklyReportReminderTest` 3。
+单元测试分布（`0.5.0-beta` 预览）：`TrainingBackupParserTest` 23、`AiCoachViewModelTest` 23（`0.3.0-beta` 为 19）、`AiResponseParserTest` 11、`TrainingInsightsTest` 8、`TrainingContextBuilderTest` 8、`TrainingRulesTest` 7、`BackupFileReaderTest` 3、`WeeklyReportReminderTest` 3。
 
-设备测试分布：`WorkoutRepositoryInstrumentedTest` 5、`TrainingBackupInstrumentedTest` 5、`WorkoutDeletionInstrumentedTest` 2。
+设备测试分布（`0.5.0-beta` 预览源文件）：`WorkoutRepositoryInstrumentedTest` 5、`TrainingBackupInstrumentedTest` 5、`TemplateOrderingInstrumentedTest` 6（`0.3.0-beta` 为 3）、`WorkoutDeletionInstrumentedTest` 2。
 
 **可测试性是分层的直接结果**：`domain/` 是纯函数所以能 JVM 测试；`ai/` 的解析与上下文构建被刻意与网络调用解耦，所以也能 JVM 测试；`data/TrainingBackupParser` 与数据库完全解耦，因此 23 项格式校验用例全部落在 JVM 侧，只有真正需要 Room 与 Android 运行时的部分才进 `androidTest/`。
 
-### 8.3 验证结果（2026-12-16）
+### 8.3 验证结果（2026-12-17，`0.3.0-beta`）
 
 ```
-./gradlew testDebugUnitTest        → 63/63 通过
+./gradlew testDebugUnitTest        → 82/82 通过
 ./gradlew assembleDebug            → BUILD SUCCESSFUL
 ./gradlew assembleDebugAndroidTest → BUILD SUCCESSFUL
-./gradlew lintDebug                → 0 error / 8 warning
-./gradlew connectedDebugAndroidTest→ 12/12 通过（模拟器 Medium_Phone_API_37.0）
+./gradlew lintDebug                → 0 error / 8 warning / 0 hint
+./gradlew connectedDebugAndroidTest→ 15/15 通过（模拟器 Medium_Phone_API_37.0）
 npm test                           → 7/7 通过
 ```
 
-本轮连续执行单元测试、APK 构建、测试 APK 构建、Lint 和设备测试均成功。调试 APK 为 22,517,126 字节。
+本轮连续执行单元测试、APK 构建、测试 APK 构建、Lint 和设备测试均成功。调试 APK 为 22,559,349 字节，SHA256 `d55a06e004e403ff0f43e4d9e54987e621345cf893323c21392fa1bd6db0ecc9`。
 
-Lint 为 0 个错误、8 个警告，无任何提示。8 条警告全部是依赖或构建工具版本更新提示（1 条 `AndroidGradlePluginVersion`、4 条 `GradleDependency`、3 条 `NewerVersionAvailable`），不存在代码级问题，亦无非阻断项以外的遗留项。
+Lint 为 0 个错误、8 个警告、0 个提示。8 条警告全部是依赖或构建工具版本更新提示（1 条 `AndroidGradlePluginVersion`、4 条 `GradleDependency`、3 条 `NewerVersionAvailable`），不存在代码级问题，亦无非阻断项以外的遗留项。
 
-**尚未验证**：不同云文件提供程序、真实换机/重装恢复与大文件的真实设备验收、最低 API 真机兼容性、后续数据库版本迁移、真实 AI 服务调用（连通性、`deepseek-flash` 模型名有效性、实际费用、其他 OpenAI 兼容服务的兼容性）。
+**当前代码 `0.5.0-beta` 预览（2026-12-19 00:40 报告，未发布）**：单测 86/86 通过（`AiCoachViewModelTest` 23 项）；`assembleDebug` 与 `assembleDebugAndroidTest` 通过；调试 APK 23,079,207 字节，SHA256 `ae89ec4bffa7ed74c67015557f5e654932f2f0c3cc9bb75b8766e18a9be2f7d4`；`lintDebug` 0 error / 5 warning / 0 hint（1 条 `AndroidGradlePluginVersion`、1 条 `GradleDependency`、3 条 `NewerVersionAvailable`，无代码级警告）。设备测试源文件 18 项，`connectedDebugAndroidTest` **尚未复跑**。详见 [HANDOFF.md](HANDOFF.md) §2。
+
+**尚未验证**：不同云文件提供程序、真实换机/重装恢复与大文件的真实设备验收、最低 API 真机兼容性、后续数据库版本迁移、真实 AI 服务调用（连通性、`deepseek-flash` 模型名有效性、实际费用、其他 OpenAI 兼容服务的兼容性）、横屏/大屏体验。
 
 ---
 
@@ -401,6 +421,8 @@ Android 与 PWA 是两份独立实现，以下差异是**已知且当前不打�
 ### 未实现功能
 
 历史训练编辑、完整模板编辑（已支持动作排序，创建时目标值仍走默认）、每周多日计划、动作教学媒体、身体指标时间序列、超级组 / 递减组、力量排名（`RanksContent` 明确显示"当前不可用"）、营养、社交、云同步、穿戴设备、发布签名、账号体系。
+
+v2 设计包（`GRADUS-v2/`）的独立界面尚未进入 Compose：启动页、3 步新手引导、独立设置页、个人纪录页、训练计划编辑页、等级页 Apex 状态、免断卡胶囊/斜纹，以及 Lv7 之后 ★、免断卡（连续保护）、计划休息日不断连续规则均未实现；当前设置仍在"我的"页内。`0.5.0-beta` 仅落地主题 Token、图标、递增柱组件与 5 个主 Tab 的视觉样式。
 
 屏幕方向未锁定，大屏与横屏体验未专门验收。
 
