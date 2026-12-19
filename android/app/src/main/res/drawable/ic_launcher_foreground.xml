@@ -3,7 +3,7 @@
     android:viewportWidth="512" android:viewportHeight="512">
     <!-- v2 SVG geometry, centered inside the adaptive icon's 66dp safe zone. -->
     <group android:scaleX="0.9" android:scaleY="0.9" android:translateX="25.6" android:translateY="25.6">
-        <path android:pathData="M118,348H210V256H302V164H394" android:strokeColor="#E6EAEE" android:strokeWidth="44" android:strokeLineCap="butt" android:strokeLineJoin="miter" android:fillColor="@android:color/transparent" />
-        <path android:pathData="M302,256V164H394" android:strokeColor="#D4FF3A" android:strokeWidth="44" android:strokeLineCap="butt" android:strokeLineJoin="miter" android:fillColor="@android:color/transparent" />
+        <path android:pathData="M118,348H210V256H302V164H394" android:strokeColor="#D2CAC2" android:strokeWidth="44" android:strokeLineCap="butt" android:strokeLineJoin="miter" android:fillColor="@android:color/transparent" />
+        <path android:pathData="M302,256V164H394" android:strokeColor="#FCBA58" android:strokeWidth="44" android:strokeLineCap="butt" android:strokeLineJoin="miter" android:fillColor="@android:color/transparent" />
     </group>
 </vector>

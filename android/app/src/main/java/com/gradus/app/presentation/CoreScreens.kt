@@ -7,16 +7,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -30,6 +33,7 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gradus.app.data.ExerciseEntity
 import com.gradus.app.data.ExerciseHelp
@@ -46,28 +50,173 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun HomeContent(vm: HomeViewModel, onWorkout: () -> Unit, onLibrary: () -> Unit, onTemplates: () -> Unit, onHistory: () -> Unit) {
+fun HomeContent(
+    vm: HomeViewModel,
+    onWorkout: () -> Unit,
+    onLibrary: () -> Unit,
+    onTemplates: () -> Unit,
+    onHistory: () -> Unit,
+    onCoachPlan: () -> Unit = {},
+    onCoachReview: () -> Unit = {},
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     val level = experienceLevel(state.totalXp)
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val showError: (String) -> Unit = { scope.launch { snackbar.showSnackbar(it) } }
+    val rankNames = listOf("Initiate", "Foundation", "Climber", "Ascender", "Vanguard", "Titan", "Apex")
+    val rankRoman = listOf("I", "II", "III", "IV", "V", "VI", "VII")
+    val rankIndex = (level.level - 1).coerceIn(rankNames.indices)
+    val pillShape = RoundedCornerShape(GradusDimensions.buttonRadius)
+    val compactPillShape = RoundedCornerShape(23.dp)
     ScreenWithSnackbar(snackbar) {
-        Text("Gradus", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-        Text(state.profile.displayName.ifBlank { "训练者" }, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                GradusStairMark()
+                Text(
+                    text = "GRADUS",
+                    style = MaterialTheme.typography.titleLarge.copy(letterSpacing = 4.sp),
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+            }
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+            ) {
+                Text(
+                    text = "本周 ${state.weeklyXp} / 300 XP",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
         GradusCard {
-            Text(if (state.active == null) "准备好开始了吗？" else "继续你的训练", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(if (state.active == null) "从一个小目标开始，稳步积累。" else state.active!!.workout.title, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Button(onClick = { if (state.active == null) vm.startFree(onStarted = { onWorkout() }, onError = showError) else onWorkout() }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = "RANK ${rankRoman[rankIndex]} · ${rankNames[rankIndex].uppercase(Locale.US)}",
+                        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 2.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(
+                        verticalAlignment = Alignment.Bottom,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Text(
+                            text = "Lv ${level.level}",
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = "本级 ${level.currentLevelXp} / ${level.nextLevelXp} XP",
+                            modifier = Modifier.padding(bottom = 5.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                HexRankBadge(label = rankRoman[rankIndex], size = 50.dp)
+            }
+            StepBars(
+                progress = level.progress.toFloat(),
+                count = 12,
+                height = 36.dp,
+                description = "当前等级经验进度",
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "距下一级还差 ${level.nextLevelXp - level.currentLevelXp} XP",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = "${(level.progress * 100).toInt()}%",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+        GradusCard {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "连续 ${state.currentStreak} 天",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = "最长 ${state.bestStreak} 天",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            WeekStreakBars(
+                trainedDays = state.thisWeekTrainedDays,
+                todayIndex = state.todayDayIndex,
+            )
+        }
+        GradusCard {
+            Text(
+                text = if (state.active == null) "今日训练" else "进行中的训练",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = if (state.active == null) "${state.profile.displayName.ifBlank { "训练者" }}，准备好开始了吗？" else state.active!!.workout.title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            Button(
+                onClick = { if (state.active == null) vm.startFree(onStarted = { onWorkout() }, onError = showError) else onWorkout() },
+                modifier = Modifier.fillMaxWidth().heightIn(min = GradusDimensions.buttonHeight),
+                shape = pillShape,
+            ) {
                 Icon(Icons.Default.PlayArrow, null)
                 Spacer(Modifier.width(8.dp))
-                Text(if (state.active == null) "开始自由训练" else "继续训练")
+                Text(if (state.active == null) "开始自由训练 · 最高 +30 XP" else "继续训练")
             }
-            OutlinedButton(onClick = onLibrary, modifier = Modifier.fillMaxWidth()) { Text("浏览动作库") }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            GradusCard(Modifier.weight(1f)) { Metric(level.level.toString(), "经验等级") }
-            GradusCard(Modifier.weight(1f)) { Metric(state.totalXp.toString(), "累计 XP") }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(
+                onClick = onLibrary,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                shape = compactPillShape,
+            ) {
+                Icon(Icons.Default.Search, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("动作库")
+            }
+            OutlinedButton(
+                onClick = onCoachPlan,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                shape = compactPillShape,
+            ) {
+                Icon(Icons.Default.AutoAwesome, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("让 AI 排计划")
+            }
         }
         SectionTitle("训练模板", detail = "全部")
         if (state.templates.isEmpty()) GradusCard {
@@ -82,6 +231,11 @@ fun HomeContent(vm: HomeViewModel, onWorkout: () -> Unit, onLibrary: () -> Unit,
             }
         }
         TextButton(onClick = onTemplates) { Text("管理全部模板") }
+        if (state.history.isNotEmpty()) GradusCard {
+            Text("为下一次训练做准备", fontWeight = FontWeight.SemiBold)
+            Text("开启训练数据授权后，AI 教练会结合最近记录复盘表现，并给出下一次可尝试的调整建议。", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton(onClick = onCoachReview, modifier = Modifier.fillMaxWidth()) { Text("查看 AI 训练建议") }
+        }
         SectionTitle("最近训练", detail = "历史")
         if (state.history.isEmpty()) EmptyState("训练记录会显示在这里", "完成训练后可以回顾动作、组数和训练容量。")
         else state.history.take(3).forEach { WorkoutSummaryCard(it, state.profile.units) }
@@ -90,24 +244,66 @@ fun HomeContent(vm: HomeViewModel, onWorkout: () -> Unit, onLibrary: () -> Unit,
 }
 
 @Composable
-fun TemplatesContent(vm: HomeViewModel, onBack: () -> Unit, onCreate: () -> Unit, onStarted: () -> Unit, onReorder: (String) -> Unit) {
+fun TemplatesContent(
+    vm: HomeViewModel,
+    onBack: () -> Unit,
+    onCreate: () -> Unit,
+    onStarted: () -> Unit,
+    onReorder: (String) -> Unit,
+    selectionMode: Boolean = false,
+    onSelectTemplate: (String, (String) -> Unit) -> Unit = { _, _ -> },
+    onCoachPlan: () -> Unit = {},
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val showError: (String) -> Unit = { scope.launch { snackbar.showSnackbar(it) } }
     var deleting by remember { mutableStateOf<String?>(null) }
+    var selectedMuscle by rememberSaveable { mutableStateOf("全部") }
+    val templateMuscles = state.templates.flatMap { item -> item.exercises.mapNotNull { part -> part.exercise?.muscle?.takeIf(String::isNotBlank) } }.toSet()
+    val knownMuscleGroups = listOf(
+        "胸部" to setOf("胸部"),
+        "背部" to setOf("背部"),
+        "腿部" to setOf("股四头肌", "腘绳肌", "臀部", "小腿"),
+        "肩部" to setOf("肩部"),
+        "手臂" to setOf("二头肌", "三头肌"),
+        "核心" to setOf("核心"),
+    ).filter { (_, muscles) -> muscles.any { it in templateMuscles } }
+    val knownMuscles = knownMuscleGroups.flatMap { it.second }.toSet()
+    val muscleGroups = knownMuscleGroups + templateMuscles.filter { it !in knownMuscles }.sorted().map { it to setOf(it) }
+    val visibleTemplates = state.templates.filter { item ->
+        selectedMuscle == "全部" || item.exercises.any { part ->
+            part.exercise?.muscle?.let { selected -> muscleGroups.firstOrNull { it.first == selectedMuscle }?.second?.contains(selected) == true } == true
+        }
+    }
     ScreenWithSnackbar(snackbar) {
-        PageHeading("训练模板", onBack)
-        Button(onClick = onCreate, modifier = Modifier.fillMaxWidth()) { Text("＋ 创建模板") }
-        if (state.templates.isEmpty()) EmptyState("还没有训练模板", "创建模板后，可以快速开始一套固定训练。")
-        state.templates.forEach { item ->
+        PageHeading(if (selectionMode) "按训练部位选模板" else "训练模板", onBack)
+        if (!selectionMode) {
+            Button(onClick = onCreate, modifier = Modifier.fillMaxWidth()) { Text("＋ 创建模板") }
+            OutlinedButton(onClick = onCoachPlan, modifier = Modifier.fillMaxWidth()) { Text("不知道怎么建？让 AI 教练帮你") }
+        } else {
+            Text("先选今天想练的部位，再把模板加入当前自由训练。", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton(onClick = onCoachPlan, modifier = Modifier.fillMaxWidth()) { Text("这里没有合适的模板？让 AI 教练帮你建") }
+        }
+        if (muscleGroups.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            (listOf("全部") + muscleGroups.map { it.first }).forEach { muscle ->
+                FilterChip(selected = selectedMuscle == muscle, onClick = { selectedMuscle = muscle }, label = { Text(muscle) })
+            }
+        }
+        if (state.templates.isEmpty()) EmptyState("还没有训练模板", "可以先自由训练，也可以让 AI 教练通过对话帮你建立模板。")
+        if (state.templates.isNotEmpty() && visibleTemplates.isEmpty()) EmptyState("这个部位还没有对应模板", "你可以从动作库选动作，或让 AI 教练帮你建立一套。")
+        visibleTemplates.forEach { item ->
             GradusCard {
                 Text(item.template.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(item.exercises.sortedBy { it.part.position }.joinToString(" · ") { it.exercise?.nameZh ?: "动作" }, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedButton(onClick = { onReorder(item.template.id) }, modifier = Modifier.fillMaxWidth()) { Text("调整动作顺序") }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { vm.startTemplate(item.template.id, onStarted = { onStarted() }, onError = showError) }, modifier = Modifier.weight(1f)) { Text("开始训练") }
-                    TextButton(onClick = { deleting = item.template.id }) { Icon(Icons.Default.DeleteOutline, null); Text("删除") }
+                if (selectionMode) {
+                    Button(onClick = { onSelectTemplate(item.template.id, showError) }, modifier = Modifier.fillMaxWidth()) { Text("导入这套训练") }
+                } else {
+                    OutlinedButton(onClick = { onReorder(item.template.id) }, modifier = Modifier.fillMaxWidth()) { Text("调整动作顺序") }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { vm.startTemplate(item.template.id, onStarted = { onStarted() }, onError = showError) }, modifier = Modifier.weight(1f)) { Text("开始训练") }
+                        TextButton(onClick = { deleting = item.template.id }) { Icon(Icons.Default.DeleteOutline, null); Text("删除") }
+                    }
                 }
             }
         }
@@ -271,7 +467,14 @@ private fun TemplateOrderItem(
 }
 
 @Composable
-fun WorkoutContent(vm: WorkoutViewModel, onBack: () -> Unit, onAddExercise: () -> Unit, onFinished: () -> Unit) {
+fun WorkoutContent(
+    vm: WorkoutViewModel,
+    onBack: () -> Unit,
+    onAddExercise: () -> Unit,
+    onFinished: () -> Unit,
+    onImportTemplate: () -> Unit = {},
+    onCoachPlan: () -> Unit = {},
+) {
     val workout by vm.active.collectAsStateWithLifecycle()
     val rest by vm.remainingSeconds.collectAsStateWithLifecycle()
     val units by vm.units.collectAsStateWithLifecycle()
@@ -289,14 +492,44 @@ fun WorkoutContent(vm: WorkoutViewModel, onBack: () -> Unit, onAddExercise: () -
     val leave = { vm.saveNotesAndLeave(active.workout.id, notes, onBack); Unit }
     BackHandler(onBack = leave)
     val completed = active.exerciseParts.flatMap { it.sets }.count { it.completedAt != null }
+    val totalSets = active.exerciseParts.sumOf { it.sets.size }
     ScreenWithSnackbar(snackbar) {
         PageHeading(active.workout.title, leave)
         GradusCard {
-            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) { Metric(completed.toString(), "已完成组"); Metric(active.exerciseParts.size.toString(), "动作") }
-            if (rest > 0) Text("休息计时  " + rest / 60 + ":" + (rest % 60).toString().padStart(2, '0'), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                Metric("$completed / $totalSets", "已完成组")
+                Metric(active.exerciseParts.size.toString(), "动作")
+            }
+            if (totalSets > 0) {
+                StepBars(
+                    progress = completed.toFloat() / totalSets.toFloat(),
+                    count = 10,
+                    height = 30.dp,
+                    description = "本次训练组数进度",
+                )
+            }
+            if (rest > 0) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(GradusDimensions.cardCompact),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                ) {
+                    Text(
+                        text = "休息计时  " + rest / 60 + ":" + (rest % 60).toString().padStart(2, '0'),
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
             Text("编辑后点保存组，或直接勾选完成以保存。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (active.exerciseParts.isEmpty()) EmptyState("添加第一个动作", "从动作库中选择今天要练的动作。")
+        if (active.exerciseParts.isEmpty()) {
+            EmptyState("今天想练哪里？", "自由训练已经开始。选择目标部位后，从动作库挑动作，或导入适合今天的训练模板。")
+            OutlinedButton(onClick = onAddExercise, modifier = Modifier.fillMaxWidth()) { Text("按部位从动作库选动作") }
+            OutlinedButton(onClick = onImportTemplate, modifier = Modifier.fillMaxWidth()) { Text("按部位导入训练模板") }
+            OutlinedButton(onClick = onCoachPlan, modifier = Modifier.fillMaxWidth()) { Text("让 AI 教练帮我建立模板") }
+        }
         active.exerciseParts.sortedBy { it.part.position }.forEach { part ->
             GradusCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -314,9 +547,17 @@ fun WorkoutContent(vm: WorkoutViewModel, onBack: () -> Unit, onAddExercise: () -
                 OutlinedButton(onClick = { vm.addSet(part.part.id) }, modifier = Modifier.fillMaxWidth()) { Text("＋ 添加训练组") }
             }
         }
-        OutlinedButton(onClick = { vm.saveNotesAndLeave(active.workout.id, notes, onAddExercise) }, modifier = Modifier.fillMaxWidth()) { Text("＋ 添加动作") }
+        if (active.exerciseParts.isNotEmpty()) {
+            OutlinedButton(onClick = { vm.saveNotesAndLeave(active.workout.id, notes, onAddExercise) }, modifier = Modifier.fillMaxWidth()) { Text("＋ 从动作库添加动作") }
+            OutlinedButton(onClick = onImportTemplate, modifier = Modifier.fillMaxWidth()) { Text("＋ 导入训练模板") }
+        }
         OutlinedTextField(notes, { notes = it.take(2000); vm.updateNotes(active.workout.id, notes) }, Modifier.fillMaxWidth(), label = { Text("训练备注") }, minLines = 2)
-        Button(onClick = { vm.finish(notes) { onFinished() } }, enabled = completed > 0, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("结束训练") }
+        Button(
+            onClick = { vm.finish(notes) { onFinished() } },
+            enabled = completed > 0,
+            modifier = Modifier.fillMaxWidth().heightIn(min = GradusDimensions.buttonHeight),
+            shape = RoundedCornerShape(GradusDimensions.buttonRadius),
+        ) { Text("结束训练") }
         TextButton(onClick = { discard = true }, modifier = Modifier.fillMaxWidth()) { Text("放弃本次训练") }
     }
     if (discard) ConfirmDelete("放弃这次训练？", "本次训练和所有训练组都会被删除。", { discard = false }) { discard = false; vm.discard(onBack) }

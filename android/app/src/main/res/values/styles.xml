@@ -1,10 +1,10 @@
 <resources>
     <style name="Theme.Gradus" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:statusBarColor">#0B0D10</item>
-        <item name="android:navigationBarColor">#0F1216</item>
+        <item name="android:statusBarColor">#151312</item>
+        <item name="android:navigationBarColor">#1D1B1A</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:colorAccent">#D4FF3A</item>
+        <item name="android:colorAccent">#FCBA58</item>
     </style>
 </resources>

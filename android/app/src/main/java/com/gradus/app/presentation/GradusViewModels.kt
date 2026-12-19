@@ -14,6 +14,10 @@ import com.gradus.app.data.WorkoutWithDetails
 import com.gradus.app.data.WorkoutTemplateWithExercises
 import com.gradus.app.domain.TrainingInsightsAnalyzer
 import com.gradus.app.domain.TrainingInsightsReport
+import com.gradus.app.domain.localDate
+import com.gradus.app.domain.streakSummary
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -37,11 +41,39 @@ data class HomeState(
     val templates: List<WorkoutTemplateWithExercises> = emptyList(),
     val profile: ProfileEntity = ProfileEntity(),
     val totalXp: Int = 0,
+    val weeklyXp: Int = 0,
+    val currentStreak: Int = 0,
+    val bestStreak: Int = 0,
+    val thisWeekTrainedDays: List<Boolean> = List(7) { false },
+    val todayDayIndex: Int = 0,
 )
 
 class HomeViewModel(private val repository: WorkoutRepository) : ViewModel() {
     val state = combine(repository.activeWorkout, repository.history, repository.templates, repository.profile, repository.xpTransactions) { active, history, templates, profile, xp ->
-        HomeState(active, history, templates, profile ?: ProfileEntity(), xp.sumOf { it.amount })
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val monday = today.minusDays((today.dayOfWeek.value - 1).toLong())
+        val weekStartMillis = monday.atStartOfDay(zone).toInstant().toEpochMilli()
+        val weeklyXp = xp.filter { it.createdAt >= weekStartMillis }.sumOf { it.amount.coerceAtLeast(0) }
+        val trainingDates = history.mapNotNull { row ->
+            val completedAt = row.workout.completedAt ?: return@mapNotNull null
+            val rowZone = runCatching { ZoneId.of(row.workout.timezoneId) }.getOrDefault(zone)
+            localDate(completedAt, rowZone)
+        }.toSet()
+        val streak = streakSummary(trainingDates, today)
+        val weekTrained = (0L..6L).map { offset -> monday.plusDays(offset) in trainingDates }
+        HomeState(
+            active = active,
+            history = history,
+            templates = templates,
+            profile = profile ?: ProfileEntity(),
+            totalXp = xp.sumOf { it.amount },
+            weeklyXp = weeklyXp,
+            currentStreak = streak.current,
+            bestStreak = streak.best,
+            thisWeekTrainedDays = weekTrained,
+            todayDayIndex = (today.dayOfWeek.value - 1).coerceIn(0, 6),
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState())
 
     fun startFree(onStarted: (String) -> Unit, onError: (String) -> Unit = {}) = viewModelScope.launch {
@@ -49,6 +81,16 @@ class HomeViewModel(private val repository: WorkoutRepository) : ViewModel() {
     }
     fun startTemplate(id: String, onStarted: (String) -> Unit, onError: (String) -> Unit = {}) = viewModelScope.launch {
         runCatching { repository.startTemplate(id) }.onSuccess(onStarted).onFailure { onError(it.message ?: "无法开始训练。") }
+    }
+    fun importTemplate(
+        id: String,
+        onImported: (String) -> Unit,
+        onError: (String) -> Unit = {},
+        preferTemplateTargets: Boolean = false,
+    ) = viewModelScope.launch {
+        runCatching { repository.importTemplateIntoActiveWorkout(id, preferTemplateTargets) }
+            .onSuccess(onImported)
+            .onFailure { onError(it.message ?: "无法导入训练模板。") }
     }
     fun createTemplate(name: String, ids: List<String>, onSaved: () -> Unit, onError: (String) -> Unit) = viewModelScope.launch {
         runCatching { repository.createTemplate(name, ids) }.onSuccess { onSaved() }.onFailure { onError(it.message ?: "创建模板失败。") }

@@ -1,10 +1,12 @@
 package com.gradus.app.ai
 
 import com.gradus.app.data.ExerciseEntity
+import com.gradus.app.data.ProfileEntity
 import com.gradus.app.data.TemplateExerciseDraft
 import com.gradus.app.data.WorkoutWithDetails
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -14,6 +16,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.flow.first
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -46,6 +49,8 @@ class AiCoachViewModelTest {
         assertEquals(1, provider.calls.size)
         assertEquals("如何安排休息？", provider.calls.single().last().content)
         assertEquals(0, store.historyReads)
+        assertEquals(0, store.profileReads)
+        assertEquals(0, store.favoriteReads)
         assertTrue(provider.calls.single().first().content.contains("没有授权训练历史"))
         assertEquals(listOf(true, false), vm.state.value.messages.map { it.isUser })
         assertEquals("", vm.state.value.question)
@@ -83,6 +88,42 @@ class AiCoachViewModelTest {
         assertTrue(system.contains("WEEKLY_REPORT"))
         assertTrue(system.contains("interpretationLimits"))
         assertTrue(system.contains("currentPeriod"))
+    }
+
+    @Test
+    fun planGenerationOnlyReadsProfileAndFavoritesAfterSeparateConsent() = runTest(dispatcher) {
+        val store = FakeStore().apply {
+            savedProfile = ProfileEntity(goal = "增肌", weeklyTarget = 4, bodyWeightKg = 72.5, units = "kg")
+            favoriteIds = listOf("bench", "custom-row")
+        }
+        val provider = FakeProvider()
+        val vm = AiCoachViewModel(store, provider, dispatcher)
+        vm.selectTask(CoachTask.PLAN_GENERATION)
+        vm.updateQuestion("帮我做一套胸部训练模板")
+        vm.send()
+        advanceUntilIdle()
+
+        assertEquals(0, store.profileReads)
+        assertEquals(0, store.favoriteReads)
+        assertTrue(provider.calls.single().first().content.contains("没有授权读取已保存的个人资料"))
+        assertFalse(provider.calls.single().first().content.contains("72.5"))
+
+        vm.setProfileContext(true)
+        vm.updateQuestion("我喜欢卧推")
+        vm.send()
+        advanceUntilIdle()
+
+        assertEquals(1, store.profileReads)
+        assertEquals(1, store.favoriteReads)
+        assertEquals(0, store.historyReads)
+        val system = provider.calls.last().first().content
+        assertTrue(system.contains("bodyWeightKg"))
+        assertTrue(system.contains("72.5"))
+        assertTrue(system.contains("增肌"))
+        assertTrue(system.contains("卧推"))
+        assertTrue(system.contains("自定义划船"))
+        assertTrue(system.contains("custom-row"))
+        assertTrue(system.contains("没有授权训练历史"))
     }
 
     @Test
@@ -276,41 +317,99 @@ class AiCoachViewModelTest {
     }
 
     @Test
-    fun planGenerationInterviewsAcrossTurnsBeforeOfferingValidatedTemplate() = runTest(dispatcher) {
-        val provider = FakeProvider()
-        // The fake responds with a clarification first, then a structured plan.
-        var callCount = 0
-        provider.answer = {
-            callCount++
-            if (callCount == 1) AiCompletion("{\"type\":\"question\",\"message\":\"你每周能训练几天？家里或健身房有哪些器械？\"}")
-            else AiCompletion("{\"type\":\"plan\",\"name\":\"增肌训练 A\",\"message\":\"按每周三练安排复合动作为主。\",\"exercises\":[{\"exerciseId\":\"bench\",\"sets\":3,\"reps\":8,\"weightKg\":0,\"restSeconds\":90}]}")
-        }
+    fun confirmingPlanImportEmitsTemplateIdOnlyAfterSave() = runTest(dispatcher) {
         val store = FakeStore()
+        val provider = FakeProvider {
+            AiCompletion("{\"name\":\"模板\",\"exercises\":[{\"exerciseId\":\"bench\",\"sets\":3,\"reps\":8,\"weightKg\":0,\"restSeconds\":90}]}")
+        }
         val vm = AiCoachViewModel(store, provider, dispatcher)
         vm.selectTask(CoachTask.PLAN_GENERATION)
-        assertTrue(vm.state.value.messages.single().text.contains("训练目标"))
-
-        vm.updateQuestion("我想增肌，有一年经验，每周能练三天，每次一小时，有健身房器械。")
+        vm.updateQuestion("胸部训练")
         vm.send()
         advanceUntilIdle()
-        val clarification = vm.state.value.messages.last()
-        assertFalse(clarification.isUser)
-        assertTrue(clarification.text.contains("每周能训练几天"))
-        assertNull(clarification.planSuggestion)
-        assertNull(vm.state.value.planImportPreviewMessageId)
-
-        vm.updateQuestion("周一周三周五，一般器械都有。")
-        vm.send()
+        val suggestion = vm.state.value.messages.last()
+        val event = backgroundScope.async { vm.savedTemplateIds.first() }
+        runCurrent()
+        vm.preparePlanImport(suggestion.id)
+        vm.confirmPlanImport()
         advanceUntilIdle()
-        val request = provider.calls.last()
-        assertTrue(request.any { it.role == "assistant" && it.content.contains("先了解你的情况") })
-        assertTrue(request.any { it.role == "assistant" && it.content.contains("每周能训练几天") })
-        assertTrue(request.any { it.role == "user" && it.content.contains("每周能练三天") })
-        val plan = vm.state.value.messages.last()
-        assertEquals("增肌训练 A", plan.planSuggestion?.name)
-        assertTrue(plan.text.contains("按每周三练安排"))
-        assertNull(vm.state.value.planImportPreviewMessageId)
+
+        assertEquals("saved-template", event.await())
+    }
+
+    @Test
+    fun planGenerationStartsFromMuscleSelectionWithoutTypingOrReadingUnapprovedData() = runTest(dispatcher) {
+        val store = FakeStore()
+        val provider = FakeProvider {
+            AiCompletion("{\"type\":\"plan\",\"name\":\"胸部入门\",\"message\":\"从轻重量开始，逐步熟悉动作。\",\"exercises\":[{\"exerciseId\":\"bench\",\"sets\":3,\"reps\":8,\"weightKg\":0,\"restSeconds\":90}]}")
+        }
+        val vm = AiCoachViewModel(store, provider, dispatcher)
+        vm.selectTask(CoachTask.PLAN_GENERATION)
+
+        assertTrue(vm.state.value.messages.isEmpty())
+        vm.generatePlan()
+        assertTrue(provider.calls.isEmpty())
+        assertTrue(vm.state.value.notice.orEmpty().contains("先选"))
+
+        vm.selectPlanFocus("胸部")
+        vm.generatePlan()
+        advanceUntilIdle()
+
+        val request = provider.calls.single()
+        assertTrue(request.last().content.contains("胸部"))
+        assertTrue(request.first().content.contains("不得追问"))
+        assertEquals(2, request.size)
+        assertEquals(listOf("system", "user"), request.map { it.role })
+        assertEquals(0, store.profileReads)
+        assertEquals(0, store.favoriteReads)
         assertEquals(0, store.historyReads)
+        assertEquals("胸部入门", vm.state.value.messages.last().planSuggestion?.name)
+    }
+
+    @Test
+    fun selectedPlanExercisesAndWeightAdjustmentsAreSavedAsChosen() = runTest(dispatcher) {
+        val store = FakeStore().apply { favoriteIds = listOf("custom-row") }
+        val provider = FakeProvider {
+            AiCompletion("{\"type\":\"plan\",\"name\":\"训练方案\",\"message\":\"说明\",\"exercises\":[{\"exerciseId\":\"bench\",\"sets\":3,\"reps\":8,\"weightKg\":20,\"restSeconds\":90},{\"exerciseId\":\"custom-row\",\"sets\":3,\"reps\":10,\"weightKg\":5,\"restSeconds\":90}]}")
+        }
+        val vm = AiCoachViewModel(store, provider, dispatcher)
+        vm.selectTask(CoachTask.PLAN_GENERATION)
+        vm.setProfileContext(true)
+        vm.selectPlanFocus("背部")
+        vm.generatePlan()
+        advanceUntilIdle()
+        val planMessage = vm.state.value.messages.last()
+
+        vm.setPlanExerciseSelected(planMessage.id, "bench", false)
+        vm.adjustPlanExerciseWeight(planMessage.id, "custom-row", 2.5)
+        vm.confirmPlanImport(planMessage.id)
+        advanceUntilIdle()
+
+        assertEquals(1, store.createdTemplates.size)
+        assertEquals("custom-row", store.createdTemplates.single().single().exerciseId)
+        assertEquals(7.5, store.createdTemplates.single().single().targetWeightKg, 0.0)
+        assertEquals("saved-template", vm.state.value.messages.last().importedTemplateId)
+    }
+
+    @Test
+    fun planCannotStartWhenEverySuggestedExerciseIsDeselected() = runTest(dispatcher) {
+        val store = FakeStore()
+        val provider = FakeProvider {
+            AiCompletion("{\"type\":\"plan\",\"name\":\"训练方案\",\"message\":\"说明\",\"exercises\":[{\"exerciseId\":\"bench\",\"sets\":3,\"reps\":8,\"weightKg\":0,\"restSeconds\":90}]}")
+        }
+        val vm = AiCoachViewModel(store, provider, dispatcher)
+        vm.selectTask(CoachTask.PLAN_GENERATION)
+        vm.selectPlanFocus("胸部")
+        vm.generatePlan()
+        advanceUntilIdle()
+        val planMessage = vm.state.value.messages.last()
+
+        vm.setPlanExerciseSelected(planMessage.id, "bench", false)
+        vm.confirmPlanImport(planMessage.id)
+        advanceUntilIdle()
+
+        assertTrue(store.createdTemplates.isEmpty())
+        assertTrue(vm.state.value.notice.orEmpty().contains("至少选一个动作"))
     }
 
     @Test
@@ -400,8 +499,12 @@ class AiCoachViewModelTest {
     private class FakeStore : AiCoachStore {
         var key: String? = "test-key"
         var historyReads = 0
+        var profileReads = 0
+        var favoriteReads = 0
         var credentialClears = 0
         var historyLoader: suspend () -> List<WorkoutWithDetails> = { emptyList() }
+        var savedProfile: ProfileEntity? = null
+        var favoriteIds: List<String> = emptyList()
         val createdTemplates = mutableListOf<List<TemplateExerciseDraft>>()
         override fun loadConfig() = ProviderConfig()
         override fun hasCredential() = key != null
@@ -409,7 +512,12 @@ class AiCoachViewModelTest {
         override fun readCredential() = key
         override fun clearCredential() { credentialClears++; key = null }
         override suspend fun history(): List<WorkoutWithDetails> { historyReads++; return historyLoader() }
-        override suspend fun exercises() = listOf(ExerciseEntity("bench", "Bench press", "卧推", "胸部", "杠铃"))
+        override suspend fun exercises() = listOf(
+            ExerciseEntity("bench", "Bench press", "卧推", "胸部", "杠铃"),
+            ExerciseEntity("custom-row", "Custom row", "自定义划船", "背部", "哑铃", isCustom = true),
+        )
+        override suspend fun profile(): ProfileEntity? { profileReads++; return savedProfile }
+        override suspend fun favoriteExerciseIds(): List<String> { favoriteReads++; return favoriteIds }
         override suspend fun createTemplate(name: String, exercises: List<TemplateExerciseDraft>): String {
             createdTemplates += exercises
             return "saved-template"

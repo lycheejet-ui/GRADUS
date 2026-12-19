@@ -86,23 +86,56 @@ class WorkoutRepository(private val db: GradusDatabase) {
         db.workouts().insert(WorkoutEntity(id, template.template.name, startedAt = now, templateId = templateId, timezoneId = ZoneId.systemDefault().id))
         val prior = db.workouts().getHistory()
         template.exercises.sortedBy { it.part.position }.forEachIndexed { position, item ->
-            val exerciseId = item.part.exerciseId
-            val partId = UUID.randomUUID().toString()
-            db.workoutExercises().insert(WorkoutExerciseEntity(partId, id, exerciseId, position, item.part.restSeconds))
-            val latestPart = prior.asSequence()
-                .flatMap { it.exerciseParts.asSequence() }
-                .firstOrNull { it.part.exerciseId == exerciseId }
-            val previousSets = latestPart?.sets.orEmpty().sortedBy { it.position }
-            (1..item.part.targetSets.coerceIn(1, 12)).forEach { setPosition ->
-                val previous = previousSets.getOrNull(setPosition - 1) ?: previousSets.firstOrNull()
-                db.workoutSets().insert(WorkoutSetEntity(
-                    UUID.randomUUID().toString(), partId, setPosition,
-                    previous?.weightKg ?: item.part.targetWeightKg,
-                    previous?.reps ?: item.part.targetReps,
-                ))
-            }
+            addTemplateExerciseToWorkout(id, position, item, prior)
         }
         id
+    }
+
+    /** Adds only missing template exercises to the current session, preserving its recorded work. */
+    suspend fun importTemplateIntoActiveWorkout(templateId: String, preferTemplateTargets: Boolean = false): String = db.withTransaction {
+        val active = db.workouts().getActive() ?: error("当前没有进行中的训练。")
+        val template = db.templates().getWithExercises(templateId) ?: error("找不到这个训练模板。")
+        val activeDetails = db.workouts().getWithDetails(active.id) ?: error("找不到这次训练。")
+        val existingExerciseIds = activeDetails.exerciseParts.map { it.part.exerciseId }.toSet()
+        val missingExercises = template.exercises
+            .sortedBy { it.part.position }
+            .filter { it.part.exerciseId !in existingExerciseIds }
+        val nextPosition = (activeDetails.exerciseParts.maxOfOrNull { it.part.position } ?: -1) + 1
+        val prior = if (missingExercises.isEmpty() || preferTemplateTargets) emptyList() else db.workouts().getHistory()
+        missingExercises.forEachIndexed { offset, item ->
+            addTemplateExerciseToWorkout(active.id, nextPosition + offset, item, prior)
+        }
+
+        // An untouched free session becomes a session of this template. Keep notes and all
+        // existing workout metadata intact when importing into a session with recorded work.
+        if (active.title == "自由训练" && active.templateId == null && activeDetails.exerciseParts.isEmpty() && missingExercises.isNotEmpty()) {
+            db.workouts().update(active.copy(title = template.template.name, templateId = templateId))
+        }
+        active.id
+    }
+
+    private suspend fun addTemplateExerciseToWorkout(
+        workoutId: String,
+        position: Int,
+        item: TemplateExerciseWithDetails,
+        prior: List<WorkoutWithDetails>,
+    ) {
+        val partId = UUID.randomUUID().toString()
+        db.workoutExercises().insert(WorkoutExerciseEntity(
+            partId, workoutId, item.part.exerciseId, position, item.part.restSeconds,
+        ))
+        val previousSets = prior.asSequence()
+            .flatMap { it.exerciseParts.asSequence() }
+            .firstOrNull { it.part.exerciseId == item.part.exerciseId }
+            ?.sets.orEmpty().sortedBy { it.position }
+        (1..item.part.targetSets.coerceIn(1, 12)).forEach { setPosition ->
+            val previous = previousSets.getOrNull(setPosition - 1) ?: previousSets.firstOrNull()
+            db.workoutSets().insert(WorkoutSetEntity(
+                UUID.randomUUID().toString(), partId, setPosition,
+                previous?.weightKg ?: item.part.targetWeightKg,
+                previous?.reps ?: item.part.targetReps,
+            ))
+        }
     }
 
     suspend fun createTemplate(name: String, exerciseIds: List<String>) =
