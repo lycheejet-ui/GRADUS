@@ -1,0 +1,1331 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GRADUS v2 · Token 与对比度</title>
+<style>
+@font-face{font-family:'Space Grotesk';src:url('../fonts/SpaceGrotesk-var.woff2') format('woff2');font-weight:300 700;font-display:block;}
+@font-face{font-family:'Inter';src:url('../fonts/Inter-var.woff2') format('woff2');font-weight:100 900;font-display:block;}
+
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:#000;}
+body{-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;}
+
+.phone{
+  width:390px;height:844px;position:relative;overflow:hidden;
+  background:var(--background);color:var(--on-surface);
+  font-family:Inter,'PingFang SC','Noto Sans SC','Noto Sans CJK SC',sans-serif;
+  font-size:14px;line-height:22px;
+  --sg:'Space Grotesk','Inter','PingFang SC',sans-serif;
+  isolation:isolate;
+}
+
+/* ---------- type ---------- */
+.display{font-family:var(--sg);font-weight:700;font-size:40px;line-height:42px;letter-spacing:-1.5px;}
+.hero-num{font-family:var(--sg);font-weight:700;font-size:34px;line-height:36px;letter-spacing:-1.2px;font-variant-numeric:tabular-nums;}
+.title{font-family:var(--sg);font-weight:700;font-size:21px;line-height:27px;letter-spacing:-.4px;}
+.heading{font-family:var(--sg);font-weight:700;font-size:16px;line-height:21px;letter-spacing:-.2px;}
+.sub{font-size:15px;font-weight:600;line-height:20px;letter-spacing:-.1px;}
+.body{font-size:14px;line-height:22px;}
+.cap{font-size:12.5px;line-height:18px;color:var(--on-surface-variant);}
+.micro{font-size:11px;line-height:14px;letter-spacing:.1px;}
+.eyebrow{
+  font-family:var(--sg);font-weight:600;font-size:11px;line-height:14px;
+  letter-spacing:1.7px;text-transform:uppercase;color:var(--on-surface-variant);
+}
+.num{font-family:var(--sg);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px;}
+.mono{font-family:var(--sg);font-variant-numeric:tabular-nums;letter-spacing:-.2px;}
+.muted{color:var(--on-surface-variant);}
+.primary-text{color:var(--primary);}
+
+/* ---------- layout ---------- */
+.statusbar{
+  height:44px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px 0 24px;font-size:12.5px;font-weight:600;letter-spacing:.2px;
+  color:var(--on-surface);position:relative;z-index:5;
+}
+.content{position:absolute;left:0;right:0;top:44px;bottom:var(--inset-bottom,0px);overflow:hidden;}
+.pad{padding:0 20px;}
+
+.row{display:flex;align-items:center;}
+.between{display:flex;align-items:center;justify-content:space-between;}
+.col{display:flex;flex-direction:column;}
+.gap4{gap:4px}.gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}.gap14{gap:14px}.gap16{gap:16px}.gap18{gap:18px}.gap20{gap:20px}
+
+/* ---------- surfaces ---------- */
+.card{
+  background:var(--surface-container-low);border-radius:24px;padding:18px;
+  position:relative;
+}
+.card-flat{background:var(--surface-container);border-radius:20px;padding:16px;}
+.hair{height:1px;background:var(--outline-variant);opacity:.55;border:0;margin:0;}
+
+/* ---------- header ---------- */
+.appbar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;}
+.wordmark{display:flex;align-items:center;gap:9px;font-family:var(--sg);font-weight:700;font-size:15px;letter-spacing:2.2px;}
+.iconbtn{
+  width:40px;height:40px;border-radius:999px;display:grid;place-items:center;
+  color:var(--on-surface);background:transparent;border:0;
+}
+.iconbtn.subtle{background:var(--surface-container-high);}
+
+/* ---------- buttons ---------- */
+.btn{
+  height:54px;border-radius:18px;border:0;width:100%;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  font-family:Inter,sans-serif;font-size:15.5px;font-weight:600;letter-spacing:.1px;
+  background:var(--primary);color:var(--on-primary);
+}
+.btn-2{
+  height:52px;border-radius:18px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:transparent;color:var(--on-surface);
+  border:1px solid var(--outline-variant);font-family:Inter,sans-serif;font-size:15px;font-weight:600;
+}
+.btn-ghost{
+  height:44px;border-radius:14px;padding:0 16px;border:0;background:var(--surface-container-high);
+  color:var(--on-surface);font-family:Inter,sans-serif;font-size:14px;font-weight:600;
+  display:inline-flex;align-items:center;gap:7px;
+}
+
+/* ---------- chips ---------- */
+.chip{
+  height:36px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:500;white-space:nowrap;
+  background:transparent;color:var(--on-surface-variant);border:1px solid var(--outline-variant);
+}
+.chip.on{background:var(--primary-16);color:var(--primary);border-color:var(--primary-40);font-weight:600;}
+
+/* ---------- badge / pill ---------- */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;
+  font-size:11.5px;font-weight:600;letter-spacing:.2px;
+  background:var(--surface-container-high);color:var(--on-surface-variant);
+}
+.pill.accent{background:var(--primary-16);color:var(--primary);}
+
+/* ---------- nav ---------- */
+.nav{
+  position:absolute;left:0;right:0;bottom:0;height:84px;padding:0 8px 10px;
+  display:flex;align-items:flex-start;
+  background:var(--surface-container-low);
+  border-top:1px solid var(--outline-variant);
+  z-index:6;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:9px;
+  font-size:10.5px;font-weight:500;letter-spacing:.1px;color:var(--on-surface-variant);
+}
+.nav-ind{
+  width:56px;height:30px;border-radius:999px;display:grid;place-items:center;margin-bottom:1px;
+}
+.nav-item.on{color:var(--primary);font-weight:600;}
+.nav-item.on .nav-ind{background:var(--primary-16);}
+
+/* ---------- misc ---------- */
+.track{height:8px;border-radius:999px;background:var(--surface-container-highest);overflow:hidden;}
+.track > i{display:block;height:100%;border-radius:999px;background:var(--primary);}
+.avatar{
+  width:40px;height:40px;border-radius:14px;display:grid;place-items:center;
+  font-family:var(--sg);font-weight:700;font-size:15px;
+  background:var(--primary-16);color:var(--primary);
+}
+.kbd{font-family:var(--sg);font-weight:600;font-size:11px;letter-spacing:.6px;color:var(--on-surface-variant);}
+
+
+body{background:#0C0C0D;}
+.board{width:100%;padding:52px 64px 60px;color:#EDEAE7;
+  font-family:Inter,'PingFang SC','Noto Sans SC',sans-serif;font-size:13.5px;line-height:21px;}
+.sec{font-family:'Space Grotesk';font-weight:600;font-size:10.5px;letter-spacing:2px;
+  text-transform:uppercase;color:#918C85;}
+.h1{font-family:'Space Grotesk';font-weight:700;font-size:44px;line-height:46px;letter-spacing:-1.6px;}
+.h2{font-family:'Space Grotesk';font-weight:700;font-size:21px;line-height:26px;letter-spacing:-.4px;}
+.h3{font-family:'Space Grotesk';font-weight:700;font-size:15px;line-height:20px;letter-spacing:-.1px;}
+.bd{font-size:13.5px;line-height:21px;color:#A8A29B;}
+.sm{font-size:12px;line-height:18px;color:#A8A29B;}
+.xs{font-size:11px;line-height:15px;color:#918C85;}
+.mono{font-family:'Space Grotesk';font-variant-numeric:tabular-nums;letter-spacing:.2px;}
+.panel{background:#151515;border:1px solid #262523;border-radius:22px;padding:22px;}
+.hair{height:1px;background:#262523;border:0;margin:0;}
+.r{display:flex;}.c{display:flex;flex-direction:column;}
+.bw{justify-content:space-between;}.ac{align-items:center;}.ai{align-items:flex-start;}
+.g8{gap:8px}.g10{gap:10px}.g12{gap:12px}.g14{gap:14px}.g16{gap:16px}.g18{gap:18px}.g20{gap:20px}.g24{gap:24px}.g28{gap:28px}.g32{gap:32px}
+.phone{flex:0 0 auto;}
+.mini{border-radius:20px;padding:16px;font-family:Inter,'PingFang SC',sans-serif;font-size:13px;}
+.tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;
+  font-size:11px;font-weight:600;letter-spacing:.2px;background:#222120;color:#A8A29B;}
+
+</style></head><body>
+  <div class="board" style="--primary:#fcba58;--on-primary:#452b00;--primary-container:#624000;--on-primary-container:#ffddb2;--secondary:#ddc2a1;--on-secondary:#3e2d16;--secondary-container:#56442a;--on-secondary-container:#fadebc;--tertiary:#a9ccdc;--on-tertiary:#0f3541;--tertiary-container:#294b58;--on-tertiary-container:#c4e8f8;--error:#ffb4ab;--on-error:#690005;--error-container:#93000a;--on-error-container:#ffdad6;--background:#151312;--on-background:#e7e1de;--surface:#151312;--on-surface:#e7e1de;--surface-variant:#4c463e;--on-surface-variant:#cfc5bb;--surface-dim:#151312;--surface-bright:#3b3937;--surface-container-lowest:#0f0e0c;--surface-container-low:#1d1b1a;--surface-container:#211f1e;--surface-container-high:#2c2a28;--surface-container-highest:#373432;--outline:#988f86;--outline-variant:#4c463e;--inverse-surface:#e7e1de;--inverse-on-surface:#32302e;--inverse-primary:#825500;--scrim:#000000;--primary-06:rgba(252,186,88,0.06);--primary-10:rgba(252,186,88,0.1);--primary-12:rgba(252,186,88,0.12);--primary-16:rgba(252,186,88,0.16);--primary-24:rgba(252,186,88,0.24);--primary-40:rgba(252,186,88,0.4);--shadow:rgba(0,0,0,.55);">
+    <div class="r bw ai" style="margin-bottom:26px;">
+      <div>
+        <div class="sec">Token 表 · 28 个 M3 角色 × 3 配色 × 2 模式</div>
+        <div class="h1" style="margin-top:14px;font-size:38px;">换配色只换 token</div>
+      </div>
+      <div class="bd" style="max-width:520px;text-align:right;">
+        表格左侧 3 列为深色，右侧 3 列为亮色。所有组件只引用角色名，不引用色值 —— 
+        因此三套方案可以在「我的」里实时切换，不需要任何布局分支。
+      </div>
+    </div>
+
+    <div class="panel" style="padding:20px 24px;">
+      <table style="border-collapse:collapse;width:100%;">
+        <thead><tr>
+          <th style="text-align:left;padding-bottom:8px;"><div class="sec" style="font-size:9.5px;">role</div></th>
+          <th style="text-align:left;padding:0 8px 8px;"><div class="sec" style="font-size:9.5px;">力量 · 深</div></th><th style="text-align:left;padding:0 8px 8px;"><div class="sec" style="font-size:9.5px;">成长 · 深</div></th><th style="text-align:left;padding:0 8px 8px;"><div class="sec" style="font-size:9.5px;">自律 · 深</div></th>
+          <th style="text-align:left;padding:0 8px 8px;"><div class="sec" style="font-size:9.5px;">力量 · 亮</div></th><th style="text-align:left;padding:0 8px 8px;"><div class="sec" style="font-size:9.5px;">成长 · 亮</div></th><th style="text-align:left;padding:0 8px 8px;"><div class="sec" style="font-size:9.5px;">自律 · 亮</div></th>
+        </tr></thead>
+        <tbody><tr><td colspan="7" style="padding:16px 0 6px;">
+      <div class="sec" style="font-size:9.5px;">主色</div></td></tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">primary</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#fcba58;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#fcba58</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#96d68f;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#96d68f</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#a7c8ff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#a7c8ff</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#825500;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#825500</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#2f6b30;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#2f6b30</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#2e5f9e;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#2e5f9e</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">on-primary</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#452b00;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#452b00</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#003909;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#003909</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#003060;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#003060</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffffff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffffff</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffffff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffffff</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffffff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffffff</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">primary-container</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#624000;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#624000</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#14521a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#14521a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#084785;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#084785</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffddb2;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffddb2</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#b1f3a9;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#b1f3a9</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#d5e3ff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#d5e3ff</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">on-primary-container</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffddb2;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffddb2</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#b1f3a9;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#b1f3a9</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#d5e3ff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#d5e3ff</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#624000;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#624000</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#14521a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#14521a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#084785;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#084785</div>
+      </div></td>
+      </tr><tr><td colspan="7" style="padding:16px 0 6px;">
+      <div class="sec" style="font-size:9.5px;">次色</div></td></tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">secondary</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ddc2a1;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ddc2a1</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#baccb3;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#baccb3</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#bdc7dc;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#bdc7dc</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#6f5b40;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#6f5b40</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#52634f;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#52634f</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#555f71;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#555f71</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">on-secondary</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#3e2d16;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#3e2d16</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#253423;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#253423</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#273141;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#273141</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffffff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffffff</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffffff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffffff</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffffff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffffff</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">secondary-container</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#56442a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#56442a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#3b4b38;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#3b4b38</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#3d4758;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#3d4758</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#fadebc;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#fadebc</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#d6e8ce;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#d6e8ce</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#d9e3f8;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#d9e3f8</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">on-secondary-container</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#fadebc;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#fadebc</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#d6e8ce;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#d6e8ce</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#d9e3f8;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#d9e3f8</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#56442a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#56442a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#3b4b38;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#3b4b38</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#3d4758;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#3d4758</div>
+      </div></td>
+      </tr><tr><td colspan="7" style="padding:16px 0 6px;">
+      <div class="sec" style="font-size:9.5px;">第三色</div></td></tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">tertiary</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#a9ccdc;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#a9ccdc</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#a5ced3;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#a5ced3</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#efb9be;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#efb9be</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#416371;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#416371</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#3d6569;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#3d6569</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#7e5358;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#7e5358</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">on-tertiary</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#0f3541;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#0f3541</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#09363a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#09363a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#49262b;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#49262b</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffffff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffffff</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffffff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffffff</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffffff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffffff</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">tertiary-container</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#294b58;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#294b58</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#254d51;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#254d51</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#633c41;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#633c41</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#c4e8f8;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#c4e8f8</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#c0eaef;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#c0eaef</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffd9dd;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffd9dd</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">on-tertiary-container</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#c4e8f8;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#c4e8f8</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#c0eaef;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#c0eaef</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffd9dd;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffd9dd</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#294b58;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#294b58</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#254d51;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#254d51</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#633c41;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#633c41</div>
+      </div></td>
+      </tr><tr><td colspan="7" style="padding:16px 0 6px;">
+      <div class="sec" style="font-size:9.5px;">错误</div></td></tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">error</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffb4ab;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffb4ab</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffb4ab;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffb4ab</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffb4ab;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffb4ab</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ba1a1a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ba1a1a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ba1a1a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ba1a1a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ba1a1a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ba1a1a</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">on-error</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#690005;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#690005</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#690005;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#690005</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#690005;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#690005</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffffff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffffff</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffffff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffffff</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffffff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffffff</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">error-container</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#93000a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#93000a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#93000a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#93000a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#93000a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#93000a</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffdad6;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffdad6</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffdad6;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffdad6</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffdad6;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffdad6</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">on-error-container</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffdad6;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffdad6</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffdad6;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffdad6</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffdad6;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffdad6</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#93000a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#93000a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#93000a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#93000a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#93000a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#93000a</div>
+      </div></td>
+      </tr><tr><td colspan="7" style="padding:16px 0 6px;">
+      <div class="sec" style="font-size:9.5px;">背景与表面</div></td></tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">background</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#151312;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#151312</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#131312;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#131312</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#131314;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#131314</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#fef8f5;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#fef8f5</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#fcf9f6;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#fcf9f6</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#fcf8f9;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#fcf8f9</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">on-background</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#e7e1de;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#e7e1de</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#e4e2e0;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#e4e2e0</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#e5e2e2;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#e5e2e2</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#1d1b1a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#1d1b1a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#1b1c1a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#1b1c1a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#1c1b1c;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#1c1b1c</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">surface</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#151312;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#151312</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#131312;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#131312</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#131314;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#131314</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#fef8f5;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#fef8f5</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#fcf9f6;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#fcf9f6</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#fcf8f9;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#fcf8f9</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">on-surface</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#e7e1de;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#e7e1de</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#e4e2e0;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#e4e2e0</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#e5e2e2;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#e5e2e2</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#1d1b1a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#1d1b1a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#1b1c1a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#1b1c1a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#1c1b1c;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#1c1b1c</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">surface-variant</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#4c463e;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#4c463e</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#444842;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#444842</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#45474b;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#45474b</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ece1d6;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ece1d6</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#e1e3dc;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#e1e3dc</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#e2e2e7;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#e2e2e7</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">on-surface-variant</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#cfc5bb;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#cfc5bb</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#c5c7c0;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#c5c7c0</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#c6c6cb;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#c6c6cb</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#4c463e;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#4c463e</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#444842;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#444842</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#45474b;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#45474b</div>
+      </div></td>
+      </tr><tr><td colspan="7" style="padding:16px 0 6px;">
+      <div class="sec" style="font-size:9.5px;">表面容器</div></td></tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">surface-container-lowest</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#0f0e0c;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#0f0e0c</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#0e0e0d;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#0e0e0d</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#0e0e0f;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#0e0e0f</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffffff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffffff</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffffff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffffff</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ffffff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ffffff</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">surface-container-low</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#1d1b1a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#1d1b1a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#1b1c1a;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#1b1c1a</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#1c1b1c;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#1c1b1c</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#f8f2ef;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#f8f2ef</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#f6f3f1;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#f6f3f1</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#f6f3f3;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#f6f3f3</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">surface-container</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#211f1e;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#211f1e</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#1f201e;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#1f201e</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#201f20;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#201f20</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#f3edea;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#f3edea</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#f0edeb;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#f0edeb</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#f0edee;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#f0edee</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">surface-container-high</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#2c2a28;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#2c2a28</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#2a2a29;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#2a2a29</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#2a2a2b;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#2a2a2b</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#ede7e4;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#ede7e4</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#eae8e5;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#eae8e5</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#eae7e8;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#eae7e8</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">surface-container-highest</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#373432;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#373432</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#353533;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#353533</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#353435;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#353435</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#e7e1de;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#e7e1de</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#e4e2e0;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#e4e2e0</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#e5e2e2;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#e5e2e2</div>
+      </div></td>
+      </tr><tr><td colspan="7" style="padding:16px 0 6px;">
+      <div class="sec" style="font-size:9.5px;">轮廓</div></td></tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">outline</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#988f86;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#988f86</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#8f928b;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#8f928b</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#909095;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#909095</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#7e766d;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#7e766d</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#757872;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#757872</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#76777b;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#76777b</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">outline-variant</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#4c463e;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#4c463e</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#444842;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#444842</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#45474b;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#45474b</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#cfc5bb;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#cfc5bb</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#c5c7c0;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#c5c7c0</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#c6c6cb;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#c6c6cb</div>
+      </div></td>
+      </tr><tr><td colspan="7" style="padding:16px 0 6px;">
+      <div class="sec" style="font-size:9.5px;">反色</div></td></tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">inverse-surface</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#e7e1de;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#e7e1de</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#e4e2e0;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#e4e2e0</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#e5e2e2;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#e5e2e2</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#32302e;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#32302e</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#30302f;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#30302f</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#313031;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#313031</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">inverse-on-surface</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#32302e;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#32302e</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#30302f;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#30302f</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#313031;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#313031</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#f5f0ec;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#f5f0ec</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#f3f0ee;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#f3f0ee</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#f3f0f1;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#f3f0f1</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">inverse-primary</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#825500;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#825500</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#2f6b30;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#2f6b30</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#2e5f9e;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#2e5f9e</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#fcba58;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#fcba58</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#96d68f;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#96d68f</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#a7c8ff;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#a7c8ff</div>
+      </div></td>
+      </tr><tr style="border-top:1px solid #262523;">
+        <td style="padding:5px 12px 5px 0;white-space:nowrap;">
+          <div class="mono" style="font-size:11px;color:#EDEAE7;">scrim</div>
+        </td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#000000;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#000000</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#000000;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#000000</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#000000;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#000000</div>
+      </div></td>
+        <td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#000000;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#000000</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#000000;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#000000</div>
+      </div></td><td style="padding:4px 8px;">
+      <div class="r ac g7">
+        <div style="width:22px;height:22px;border-radius:6px;background:#000000;border:1px solid rgba(255,255,255,.1);"></div>
+        <div class="mono" style="font-size:10.5px;color:#A8A29B;letter-spacing:0;">#000000</div>
+      </div></td>
+      </tr></tbody>
+      </table>
+    </div>
+
+    <div class="panel c g16" style="margin-top:20px;">
+      <div class="r bw ac">
+        <div class="sec">对比度矩阵 · 10 对关键前景/背景</div>
+        <div class="r ac g14">
+          <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>60 通过</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>0 失败</span>
+          <div class="xs">深色列 / 亮色列 · 文本 4.5 / 非文本 3.0</div>
+        </div>
+      </div>
+      <div class="r g24"><div class="c g0" style="flex:1;">
+        <div class="r bw ac" style="padding-bottom:8px;">
+          <div class="h3" style="font-size:13px;">力量</div>
+          <div class="xs">10 / 20</div>
+        </div>
+        <div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onSurface / surface</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">14.31</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">16.31</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onSurfaceVariant / surfaceContainerLow</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">10.10</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">8.41</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">primary / surface</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">10.85</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">6.14</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onPrimary / primary</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.70</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">6.46</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onPrimaryContainer / primaryContainer</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.21</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.21</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onSecondaryContainer / secondaryContainer</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.20</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.20</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onTertiaryContainer / tertiaryContainer</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.25</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.25</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onErrorContainer / errorContainer</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.24</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.24</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">inverseOnSurface / inverseSurface</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">10.15</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">11.61</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">outline / surface</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">5.83</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">4.25</div>
+        </div>
+      </div><div class="c g0" style="flex:1;">
+        <div class="r bw ac" style="padding-bottom:8px;">
+          <div class="h3" style="font-size:13px;">成长</div>
+          <div class="xs">10 / 20</div>
+        </div>
+        <div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onSurface / surface</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">14.39</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">16.31</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onSurfaceVariant / surfaceContainerLow</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">10.02</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">8.44</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">primary / surface</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">10.90</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">6.13</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onPrimary / primary</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.75</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">6.43</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onPrimaryContainer / primaryContainer</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.22</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.22</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onSecondaryContainer / secondaryContainer</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.24</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.24</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onTertiaryContainer / tertiaryContainer</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.20</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.20</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onErrorContainer / errorContainer</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.24</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.24</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">inverseOnSurface / inverseSurface</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">10.23</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">11.64</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">outline / surface</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">5.89</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">4.27</div>
+        </div>
+      </div><div class="c g0" style="flex:1;">
+        <div class="r bw ac" style="padding-bottom:8px;">
+          <div class="h3" style="font-size:13px;">自律</div>
+          <div class="xs">10 / 20</div>
+        </div>
+        <div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onSurface / surface</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">14.42</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">16.30</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onSurfaceVariant / surfaceContainerLow</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">10.09</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">8.44</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">primary / surface</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">10.92</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">6.14</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onPrimary / primary</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.76</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">6.47</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onPrimaryContainer / primaryContainer</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.23</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.23</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onSecondaryContainer / secondaryContainer</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.27</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.27</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onTertiaryContainer / tertiaryContainer</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.20</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.20</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">onErrorContainer / errorContainer</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.24</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">7.24</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">inverseOnSurface / inverseSurface</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">10.21</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">11.61</div>
+        </div><div class="r bw ac" style="padding:4px 0;border-top:1px solid #262523;">
+          <div class="xs" style="flex:1;font-size:10px;line-height:14px;">outline / surface</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">5.84</div>
+          <div class="mono xs" style="width:74px;text-align:right;color:#7BD88F;">4.25</div>
+        </div>
+      </div></div>
+      <div class="xs" style="padding-top:4px;">
+        唯一未达 4.5 的是亮色 outline 作文字色的用法（4.25），规范已限定其只作边框。
+      </div>
+    </div>
+  </div></body></html>

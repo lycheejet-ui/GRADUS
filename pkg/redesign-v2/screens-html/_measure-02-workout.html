@@ -1,0 +1,303 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>02-workout</title>
+<style>
+@font-face{font-family:'Space Grotesk';src:url('../fonts/SpaceGrotesk-var.woff2') format('woff2');font-weight:300 700;font-display:block;}
+@font-face{font-family:'Inter';src:url('../fonts/Inter-var.woff2') format('woff2');font-weight:100 900;font-display:block;}
+
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:#000;}
+body{-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;}
+
+.phone{
+  width:390px;height:844px;position:relative;overflow:hidden;
+  background:var(--background);color:var(--on-surface);
+  font-family:Inter,'PingFang SC','Noto Sans SC','Noto Sans CJK SC',sans-serif;
+  font-size:14px;line-height:22px;
+  --sg:'Space Grotesk','Inter','PingFang SC',sans-serif;
+  isolation:isolate;
+}
+
+/* ---------- type ---------- */
+.display{font-family:var(--sg);font-weight:700;font-size:40px;line-height:42px;letter-spacing:-1.5px;}
+.hero-num{font-family:var(--sg);font-weight:700;font-size:34px;line-height:36px;letter-spacing:-1.2px;font-variant-numeric:tabular-nums;}
+.title{font-family:var(--sg);font-weight:700;font-size:21px;line-height:27px;letter-spacing:-.4px;}
+.heading{font-family:var(--sg);font-weight:700;font-size:16px;line-height:21px;letter-spacing:-.2px;}
+.sub{font-size:15px;font-weight:600;line-height:20px;letter-spacing:-.1px;}
+.body{font-size:14px;line-height:22px;}
+.cap{font-size:12.5px;line-height:18px;color:var(--on-surface-variant);}
+.micro{font-size:11px;line-height:14px;letter-spacing:.1px;}
+.eyebrow{
+  font-family:var(--sg);font-weight:600;font-size:11px;line-height:14px;
+  letter-spacing:1.7px;text-transform:uppercase;color:var(--on-surface-variant);
+}
+.num{font-family:var(--sg);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px;}
+.mono{font-family:var(--sg);font-variant-numeric:tabular-nums;letter-spacing:-.2px;}
+.muted{color:var(--on-surface-variant);}
+.primary-text{color:var(--primary);}
+
+/* ---------- layout ---------- */
+.statusbar{
+  height:44px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px 0 24px;font-size:12.5px;font-weight:600;letter-spacing:.2px;
+  color:var(--on-surface);position:relative;z-index:5;
+}
+.content{position:absolute;left:0;right:0;top:44px;bottom:var(--inset-bottom,0px);overflow:hidden;}
+.pad{padding:0 20px;}
+
+.row{display:flex;align-items:center;}
+.between{display:flex;align-items:center;justify-content:space-between;}
+.col{display:flex;flex-direction:column;}
+.gap4{gap:4px}.gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}.gap14{gap:14px}.gap16{gap:16px}.gap18{gap:18px}.gap20{gap:20px}
+
+/* ---------- surfaces ---------- */
+.card{
+  background:var(--surface-container-low);border-radius:24px;padding:18px;
+  position:relative;
+}
+.card-flat{background:var(--surface-container);border-radius:20px;padding:16px;}
+.hair{height:1px;background:var(--outline-variant);opacity:.55;border:0;margin:0;}
+
+/* ---------- header ---------- */
+.appbar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;}
+.wordmark{display:flex;align-items:center;gap:9px;font-family:var(--sg);font-weight:700;font-size:15px;letter-spacing:2.2px;}
+.iconbtn{
+  width:40px;height:40px;border-radius:999px;display:grid;place-items:center;
+  color:var(--on-surface);background:transparent;border:0;
+}
+.iconbtn.subtle{background:var(--surface-container-high);}
+
+/* ---------- buttons ---------- */
+.btn{
+  height:54px;border-radius:18px;border:0;width:100%;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  font-family:Inter,sans-serif;font-size:15.5px;font-weight:600;letter-spacing:.1px;
+  background:var(--primary);color:var(--on-primary);
+}
+.btn-2{
+  height:52px;border-radius:18px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:transparent;color:var(--on-surface);
+  border:1px solid var(--outline-variant);font-family:Inter,sans-serif;font-size:15px;font-weight:600;
+}
+.btn-ghost{
+  height:44px;border-radius:14px;padding:0 16px;border:0;background:var(--surface-container-high);
+  color:var(--on-surface);font-family:Inter,sans-serif;font-size:14px;font-weight:600;
+  display:inline-flex;align-items:center;gap:7px;
+}
+
+/* ---------- chips ---------- */
+.chip{
+  height:36px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:500;white-space:nowrap;
+  background:transparent;color:var(--on-surface-variant);border:1px solid var(--outline-variant);
+}
+.chip.on{background:var(--primary-16);color:var(--primary);border-color:var(--primary-40);font-weight:600;}
+
+/* ---------- badge / pill ---------- */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;
+  font-size:11.5px;font-weight:600;letter-spacing:.2px;
+  background:var(--surface-container-high);color:var(--on-surface-variant);
+}
+.pill.accent{background:var(--primary-16);color:var(--primary);}
+
+/* ---------- nav ---------- */
+.nav{
+  position:absolute;left:0;right:0;bottom:0;height:84px;padding:0 8px 10px;
+  display:flex;align-items:flex-start;
+  background:var(--surface-container-low);
+  border-top:1px solid var(--outline-variant);
+  z-index:6;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:9px;
+  font-size:10.5px;font-weight:500;letter-spacing:.1px;color:var(--on-surface-variant);
+}
+.nav-ind{
+  width:56px;height:30px;border-radius:999px;display:grid;place-items:center;margin-bottom:1px;
+}
+.nav-item.on{color:var(--primary);font-weight:600;}
+.nav-item.on .nav-ind{background:var(--primary-16);}
+
+/* ---------- misc ---------- */
+.track{height:8px;border-radius:999px;background:var(--surface-container-highest);overflow:hidden;}
+.track > i{display:block;height:100%;border-radius:999px;background:var(--primary);}
+.avatar{
+  width:40px;height:40px;border-radius:14px;display:grid;place-items:center;
+  font-family:var(--sg);font-weight:700;font-size:15px;
+  background:var(--primary-16);color:var(--primary);
+}
+.kbd{font-family:var(--sg);font-weight:600;font-size:11px;letter-spacing:.6px;color:var(--on-surface-variant);}
+
+
+</style></head><body><div class="phone" style="--primary:#fcba58;--on-primary:#452b00;--primary-container:#624000;--on-primary-container:#ffddb2;--secondary:#ddc2a1;--on-secondary:#3e2d16;--secondary-container:#56442a;--on-secondary-container:#fadebc;--tertiary:#a9ccdc;--on-tertiary:#0f3541;--tertiary-container:#294b58;--on-tertiary-container:#c4e8f8;--error:#ffb4ab;--on-error:#690005;--error-container:#93000a;--on-error-container:#ffdad6;--background:#151312;--on-background:#e7e1de;--surface:#151312;--on-surface:#e7e1de;--surface-variant:#4c463e;--on-surface-variant:#cfc5bb;--surface-dim:#151312;--surface-bright:#3b3937;--surface-container-lowest:#0f0e0c;--surface-container-low:#1d1b1a;--surface-container:#211f1e;--surface-container-high:#2c2a28;--surface-container-highest:#373432;--outline:#988f86;--outline-variant:#4c463e;--inverse-surface:#e7e1de;--inverse-on-surface:#32302e;--inverse-primary:#825500;--scrim:#000000;--primary-06:rgba(252,186,88,0.06);--primary-10:rgba(252,186,88,0.1);--primary-12:rgba(252,186,88,0.12);--primary-16:rgba(252,186,88,0.16);--primary-24:rgba(252,186,88,0.24);--primary-40:rgba(252,186,88,0.4);--shadow:rgba(0,0,0,.55);--inset-bottom:0px;"><div class="statusbar"><div>9:41</div><div style="display:flex;align-items:center;gap:5px;opacity:.9">
+    <svg width="15" height="14" viewBox="0 0 16 14" fill="currentColor" aria-hidden="true"><rect x="0" y="9" width="2.6" height="4" rx="1"/><rect x="4.4" y="6.4" width="2.6" height="6.6" rx="1"/><rect x="8.8" y="3.4" width="2.6" height="9.6" rx="1"/><rect x="13.2" y="0.6" width="2.6" height="12.4" rx="1" opacity=".35"/></svg>
+    <svg width="15" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.6 5.2a9.4 9.4 0 0112.8 0"/><path d="M4.3 8a5.6 5.6 0 017.4 0"/><circle cx="8" cy="11.2" r=".9" fill="currentColor" stroke="none"/></svg>
+    <svg width="24" height="12" viewBox="0 0 26 12" fill="none" aria-hidden="true"><rect x=".8" y=".8" width="21" height="10.4" rx="3" stroke="currentColor" stroke-width="1.3" opacity=".55"/><rect x="2.6" y="2.6" width="15.4" height="6.8" rx="1.8" fill="currentColor"/><path d="M23.4 4.2v3.6a2 2 0 000-3.6z" fill="currentColor" opacity=".55"/></svg>
+  </div></div>
+  <div class="content">
+    <div class="pad" style="padding-top:4px;display:flex;flex-direction:column;gap:14px;">
+      <header class="appbar">
+    <div class="row gap10"><div class="iconbtn"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div style="font-family:var(--sg);font-weight:700;font-size:20px;letter-spacing:-.4px;">Push Day A</div></div>
+    <div class="row gap8"><div class="pill accent"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4.2l2.6 1.6M9 2.6h6"/></svg> 1:12</div></div>
+  </header>
+
+      <!-- session ladder + XP projection -->
+      <section class="card" style="padding:18px;">
+        <div class="between">
+          <div>
+            <div class="eyebrow">本次训练</div>
+            <div style="display:flex;align-items:baseline;gap:6px;margin-top:5px;">
+              <div class="hero-num" style="font-size:26px;">4</div>
+              <div class="cap" style="margin-bottom:2px;">/ 7 组有效</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="eyebrow">预计获得</div>
+            <div class="row gap4" style="justify-content:flex-end;margin-top:5px;">
+              <div class="num" style="font-size:26px;color:var(--primary);">+22</div>
+              <div class="cap" style="margin-bottom:2px;">XP</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:14px;"><div style="display:flex;align-items:flex-end;gap:6px;height:26px;"><i style="flex:1;height:8.0px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:11.0px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:14.0px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:17.0px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:20.0px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:23.0px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:26.0px;border-radius:4px;background:var(--surface-container-highest);"></i></div></div>
+        <div class="cap" style="margin-top:10px;">每次训练上限 30 XP，每日 60 XP，每周 300 XP。</div>
+      </section>
+
+      <section class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:16px 16px 12px;">
+          <div class="between" style="align-items:flex-start;">
+            <div>
+              <div class="sub" style="font-weight:600;">杠铃卧推</div>
+              <div class="cap" style="margin-top:2px;">胸部 · 杠铃 · 目标 4 × 6–8</div>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:4px;height:22px;">
+              <i style="width:5px;height:7px;border-radius:2px;background:var(--primary);"></i><i style="width:5px;height:10.6px;border-radius:2px;background:var(--primary);"></i><i style="width:5px;height:14.2px;border-radius:2px;background:var(--primary);"></i><i style="width:5px;height:17.8px;border-radius:2px;background:var(--outline-variant);"></i>
+            </div>
+          </div>
+        </div>
+        <div style="padding:0 16px 6px;">
+          <div class="row" style="gap:10px;padding:8px 0;">
+              <div style="width:20px;text-align:center;" class="kbd">1</div>
+              <div class="row" style="flex:1;gap:8px;align-items:baseline;">
+                <div class="num" style="font-size:16px;color:var(--on-surface);">60</div>
+                <div class="micro muted">kg</div>
+                <div class="micro muted" style="margin:0 1px;">×</div>
+                <div class="num" style="font-size:16px;color:var(--on-surface);">8</div>
+                <div class="micro muted">次</div>
+                <div class="pill" style="height:20px;font-size:10.5px;">热身</div>
+              </div>
+              <div style="width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--primary);border:1.5px solid var(--primary);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--on-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.5L9.2 17.3 4 12.1"/></svg>
+              </div>
+            </div><div class="row" style="gap:10px;padding:8px 0;border-top:1px solid var(--outline-variant);">
+              <div style="width:20px;text-align:center;" class="kbd">2</div>
+              <div class="row" style="flex:1;gap:8px;align-items:baseline;">
+                <div class="num" style="font-size:16px;color:var(--on-surface);">80</div>
+                <div class="micro muted">kg</div>
+                <div class="micro muted" style="margin:0 1px;">×</div>
+                <div class="num" style="font-size:16px;color:var(--on-surface);">8</div>
+                <div class="micro muted">次</div>
+                
+              </div>
+              <div style="width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--primary);border:1.5px solid var(--primary);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--on-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.5L9.2 17.3 4 12.1"/></svg>
+              </div>
+            </div><div class="row" style="gap:10px;padding:8px 0;border-top:1px solid var(--outline-variant);">
+              <div style="width:20px;text-align:center;" class="kbd">3</div>
+              <div class="row" style="flex:1;gap:8px;align-items:baseline;">
+                <div class="num" style="font-size:16px;color:var(--on-surface);">82.5</div>
+                <div class="micro muted">kg</div>
+                <div class="micro muted" style="margin:0 1px;">×</div>
+                <div class="num" style="font-size:16px;color:var(--on-surface);">6</div>
+                <div class="micro muted">次</div>
+                
+              </div>
+              <div style="width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--primary);border:1.5px solid var(--primary);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--on-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.5L9.2 17.3 4 12.1"/></svg>
+              </div>
+            </div><div class="row" style="gap:10px;padding:8px 0;border-top:1px solid var(--outline-variant);">
+              <div style="width:20px;text-align:center;" class="kbd">4</div>
+              <div class="row" style="flex:1;gap:8px;align-items:baseline;">
+                <div class="num" style="font-size:16px;color:var(--on-surface-variant);">82.5</div>
+                <div class="micro muted">kg</div>
+                <div class="micro muted" style="margin:0 1px;">×</div>
+                <div class="num" style="font-size:16px;color:var(--on-surface-variant);">6</div>
+                <div class="micro muted">次</div>
+                
+              </div>
+              <div style="width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:transparent;border:1.5px solid var(--outline-variant);">
+                
+              </div>
+            </div>
+        </div>
+        <div style="padding:6px 16px 14px;">
+          <button class="btn-ghost" style="width:100%;justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> 添加一组</button>
+        </div>
+      </section><section class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:16px 16px 12px;">
+          <div class="between" style="align-items:flex-start;">
+            <div>
+              <div class="sub" style="font-weight:600;">上斜哑铃卧推</div>
+              <div class="cap" style="margin-top:2px;">胸部 · 哑铃 · 目标 3 × 8–10</div>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:4px;height:22px;">
+              <i style="width:5px;height:7px;border-radius:2px;background:var(--primary);"></i><i style="width:5px;height:10.6px;border-radius:2px;background:var(--outline-variant);"></i><i style="width:5px;height:14.2px;border-radius:2px;background:var(--outline-variant);"></i>
+            </div>
+          </div>
+        </div>
+        <div style="padding:0 16px 6px;">
+          <div class="row" style="gap:10px;padding:8px 0;">
+              <div style="width:20px;text-align:center;" class="kbd">1</div>
+              <div class="row" style="flex:1;gap:8px;align-items:baseline;">
+                <div class="num" style="font-size:16px;color:var(--on-surface);">30</div>
+                <div class="micro muted">kg</div>
+                <div class="micro muted" style="margin:0 1px;">×</div>
+                <div class="num" style="font-size:16px;color:var(--on-surface);">10</div>
+                <div class="micro muted">次</div>
+                
+              </div>
+              <div style="width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--primary);border:1.5px solid var(--primary);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--on-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.5L9.2 17.3 4 12.1"/></svg>
+              </div>
+            </div><div class="row" style="gap:10px;padding:8px 0;border-top:1px solid var(--outline-variant);">
+              <div style="width:20px;text-align:center;" class="kbd">2</div>
+              <div class="row" style="flex:1;gap:8px;align-items:baseline;">
+                <div class="num" style="font-size:16px;color:var(--on-surface-variant);">30</div>
+                <div class="micro muted">kg</div>
+                <div class="micro muted" style="margin:0 1px;">×</div>
+                <div class="num" style="font-size:16px;color:var(--on-surface-variant);">9</div>
+                <div class="micro muted">次</div>
+                
+              </div>
+              <div style="width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:transparent;border:1.5px solid var(--outline-variant);">
+                
+              </div>
+            </div><div class="row" style="gap:10px;padding:8px 0;border-top:1px solid var(--outline-variant);">
+              <div style="width:20px;text-align:center;" class="kbd">3</div>
+              <div class="row" style="flex:1;gap:8px;align-items:baseline;">
+                <div class="num" style="font-size:16px;color:var(--on-surface-variant);">30</div>
+                <div class="micro muted">kg</div>
+                <div class="micro muted" style="margin:0 1px;">×</div>
+                <div class="num" style="font-size:16px;color:var(--on-surface-variant);">—</div>
+                <div class="micro muted">次</div>
+                
+              </div>
+              <div style="width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:transparent;border:1.5px solid var(--outline-variant);">
+                
+              </div>
+            </div>
+        </div>
+        <div style="padding:6px 16px 14px;">
+          <button class="btn-ghost" style="width:100%;justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> 添加一组</button>
+        </div>
+      </section>
+
+      <button class="btn-2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> 从动作库添加</button>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:0;right:0;bottom:0;padding:12px 20px 22px;background:linear-gradient(to top,var(--background) 62%,transparent);z-index:6;">
+    <button class="btn">结束训练 · 结算 XP</button>
+  </div></div></body></html>

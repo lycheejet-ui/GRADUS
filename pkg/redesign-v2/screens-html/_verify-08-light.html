@@ -1,0 +1,577 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>08-light</title>
+<style>
+@font-face{font-family:'Space Grotesk';src:url('../fonts/SpaceGrotesk-var.woff2') format('woff2');font-weight:300 700;font-display:block;}
+@font-face{font-family:'Inter';src:url('../fonts/Inter-var.woff2') format('woff2');font-weight:100 900;font-display:block;}
+
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:#000;}
+body{-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;}
+
+.phone{
+  width:390px;height:844px;position:relative;overflow:hidden;
+  background:var(--background);color:var(--on-surface);
+  font-family:Inter,'PingFang SC','Noto Sans SC','Noto Sans CJK SC',sans-serif;
+  font-size:14px;line-height:22px;
+  --sg:'Space Grotesk','Inter','PingFang SC',sans-serif;
+  isolation:isolate;
+}
+
+/* ---------- type ---------- */
+.display{font-family:var(--sg);font-weight:700;font-size:40px;line-height:42px;letter-spacing:-1.5px;}
+.hero-num{font-family:var(--sg);font-weight:700;font-size:34px;line-height:36px;letter-spacing:-1.2px;font-variant-numeric:tabular-nums;}
+.title{font-family:var(--sg);font-weight:700;font-size:21px;line-height:27px;letter-spacing:-.4px;}
+.heading{font-family:var(--sg);font-weight:700;font-size:16px;line-height:21px;letter-spacing:-.2px;}
+.sub{font-size:15px;font-weight:600;line-height:20px;letter-spacing:-.1px;}
+.body{font-size:14px;line-height:22px;}
+.cap{font-size:12.5px;line-height:18px;color:var(--on-surface-variant);}
+.micro{font-size:11px;line-height:14px;letter-spacing:.1px;}
+.eyebrow{
+  font-family:var(--sg);font-weight:600;font-size:11px;line-height:14px;
+  letter-spacing:1.7px;text-transform:uppercase;color:var(--on-surface-variant);
+}
+.num{font-family:var(--sg);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px;}
+.mono{font-family:var(--sg);font-variant-numeric:tabular-nums;letter-spacing:-.2px;}
+.muted{color:var(--on-surface-variant);}
+.primary-text{color:var(--primary);}
+
+/* ---------- layout ---------- */
+.statusbar{
+  height:44px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px 0 24px;font-size:12.5px;font-weight:600;letter-spacing:.2px;
+  color:var(--on-surface);position:relative;z-index:5;
+}
+.content{position:absolute;left:0;right:0;top:44px;bottom:var(--inset-bottom,0px);overflow:hidden;}
+.pad{padding:0 20px;}
+
+.row{display:flex;align-items:center;}
+.between{display:flex;align-items:center;justify-content:space-between;}
+.col{display:flex;flex-direction:column;}
+.gap4{gap:4px}.gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}.gap14{gap:14px}.gap16{gap:16px}.gap18{gap:18px}.gap20{gap:20px}
+
+/* ---------- surfaces ---------- */
+.card{
+  background:var(--surface-container-low);border-radius:24px;padding:18px;
+  position:relative;
+}
+.card-flat{background:var(--surface-container);border-radius:20px;padding:16px;}
+.hair{height:1px;background:var(--outline-variant);opacity:.55;border:0;margin:0;}
+
+/* ---------- header ---------- */
+.appbar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;}
+.wordmark{display:flex;align-items:center;gap:9px;font-family:var(--sg);font-weight:700;font-size:15px;letter-spacing:2.2px;}
+.iconbtn{
+  width:40px;height:40px;border-radius:999px;display:grid;place-items:center;
+  color:var(--on-surface);background:transparent;border:0;
+}
+.iconbtn.subtle{background:var(--surface-container-high);}
+
+/* ---------- buttons ---------- */
+.btn{
+  height:54px;border-radius:18px;border:0;width:100%;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  font-family:Inter,sans-serif;font-size:15.5px;font-weight:600;letter-spacing:.1px;
+  background:var(--primary);color:var(--on-primary);
+}
+.btn-2{
+  height:52px;border-radius:18px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:transparent;color:var(--on-surface);
+  border:1px solid var(--outline-variant);font-family:Inter,sans-serif;font-size:15px;font-weight:600;
+}
+.btn-ghost{
+  height:44px;border-radius:14px;padding:0 16px;border:0;background:var(--surface-container-high);
+  color:var(--on-surface);font-family:Inter,sans-serif;font-size:14px;font-weight:600;
+  display:inline-flex;align-items:center;gap:7px;
+}
+
+/* ---------- chips ---------- */
+.chip{
+  height:36px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:500;white-space:nowrap;
+  background:transparent;color:var(--on-surface-variant);border:1px solid var(--outline-variant);
+}
+.chip.on{background:var(--primary-16);color:var(--primary);border-color:var(--primary-40);font-weight:600;}
+
+/* ---------- badge / pill ---------- */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;
+  font-size:11.5px;font-weight:600;letter-spacing:.2px;
+  background:var(--surface-container-high);color:var(--on-surface-variant);
+}
+.pill.accent{background:var(--primary-16);color:var(--primary);}
+
+/* ---------- nav ---------- */
+.nav{
+  position:absolute;left:0;right:0;bottom:0;height:84px;padding:0 8px 10px;
+  display:flex;align-items:flex-start;
+  background:var(--surface-container-low);
+  border-top:1px solid var(--outline-variant);
+  z-index:6;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:9px;
+  font-size:10.5px;font-weight:500;letter-spacing:.1px;color:var(--on-surface-variant);
+}
+.nav-ind{
+  width:56px;height:30px;border-radius:999px;display:grid;place-items:center;margin-bottom:1px;
+}
+.nav-item.on{color:var(--primary);font-weight:600;}
+.nav-item.on .nav-ind{background:var(--primary-16);}
+
+/* ---------- misc ---------- */
+.track{height:8px;border-radius:999px;background:var(--surface-container-highest);overflow:hidden;}
+.track > i{display:block;height:100%;border-radius:999px;background:var(--primary);}
+.avatar{
+  width:40px;height:40px;border-radius:14px;display:grid;place-items:center;
+  font-family:var(--sg);font-weight:700;font-size:15px;
+  background:var(--primary-16);color:var(--primary);
+}
+.kbd{font-family:var(--sg);font-weight:600;font-size:11px;letter-spacing:.6px;color:var(--on-surface-variant);}
+
+
+body{background:#0C0C0D;}
+.board{width:100%;padding:52px 64px 60px;color:#EDEAE7;
+  font-family:Inter,'PingFang SC','Noto Sans SC',sans-serif;font-size:13.5px;line-height:21px;}
+.sec{font-family:'Space Grotesk';font-weight:600;font-size:10.5px;letter-spacing:2px;
+  text-transform:uppercase;color:#918C85;}
+.h1{font-family:'Space Grotesk';font-weight:700;font-size:44px;line-height:46px;letter-spacing:-1.6px;}
+.h2{font-family:'Space Grotesk';font-weight:700;font-size:21px;line-height:26px;letter-spacing:-.4px;}
+.h3{font-family:'Space Grotesk';font-weight:700;font-size:15px;line-height:20px;letter-spacing:-.1px;}
+.bd{font-size:13.5px;line-height:21px;color:#A8A29B;}
+.sm{font-size:12px;line-height:18px;color:#A8A29B;}
+.xs{font-size:11px;line-height:15px;color:#918C85;}
+.mono{font-family:'Space Grotesk';font-variant-numeric:tabular-nums;letter-spacing:.2px;}
+.panel{background:#151515;border:1px solid #262523;border-radius:22px;padding:22px;}
+.hair{height:1px;background:#262523;border:0;margin:0;}
+.r{display:flex;}.c{display:flex;flex-direction:column;}
+.bw{justify-content:space-between;}.ac{align-items:center;}.ai{align-items:flex-start;}
+.g8{gap:8px}.g10{gap:10px}.g12{gap:12px}.g14{gap:14px}.g16{gap:16px}.g18{gap:18px}.g20{gap:20px}.g24{gap:24px}.g28{gap:28px}.g32{gap:32px}
+.phone{flex:0 0 auto;}
+.mini{border-radius:20px;padding:16px;font-family:Inter,'PingFang SC',sans-serif;font-size:13px;}
+.tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;
+  font-size:11px;font-weight:600;letter-spacing:.2px;background:#222120;color:#A8A29B;}
+
+</style></head><body>
+  <div class="board" style="--primary:#fcba58;--on-primary:#452b00;--primary-container:#624000;--on-primary-container:#ffddb2;--secondary:#ddc2a1;--on-secondary:#3e2d16;--secondary-container:#56442a;--on-secondary-container:#fadebc;--tertiary:#a9ccdc;--on-tertiary:#0f3541;--tertiary-container:#294b58;--on-tertiary-container:#c4e8f8;--error:#ffb4ab;--on-error:#690005;--error-container:#93000a;--on-error-container:#ffdad6;--background:#151312;--on-background:#e7e1de;--surface:#151312;--on-surface:#e7e1de;--surface-variant:#4c463e;--on-surface-variant:#cfc5bb;--surface-dim:#151312;--surface-bright:#3b3937;--surface-container-lowest:#0f0e0c;--surface-container-low:#1d1b1a;--surface-container:#211f1e;--surface-container-high:#2c2a28;--surface-container-highest:#373432;--outline:#988f86;--outline-variant:#4c463e;--inverse-surface:#e7e1de;--inverse-on-surface:#32302e;--inverse-primary:#825500;--scrim:#000000;--primary-06:rgba(252,186,88,0.06);--primary-10:rgba(252,186,88,0.1);--primary-12:rgba(252,186,88,0.12);--primary-16:rgba(252,186,88,0.16);--primary-24:rgba(252,186,88,0.24);--primary-40:rgba(252,186,88,0.4);--shadow:rgba(0,0,0,.55);">
+    <div class="r bw ai" style="margin-bottom:30px;">
+      <div>
+        <div class="sec">亮色主题验证 · 同布局，仅换 token</div>
+        <div class="h1" style="margin-top:14px;font-size:38px;">亮色下阶梯依然成立</div>
+      </div>
+      <div class="bd" style="max-width:560px;text-align:right;">
+        亮色的风险是「阶梯未填充段」和「卡片分层」容易糊在一起。
+        这里把 outline-variant 与 surface-container-highest 的差值作为硬指标。
+      </div>
+    </div>
+
+    <div class="r g24" style="justify-content:center;align-items:flex-start;">
+      <div class="c g12" style="align-items:center;">
+          <div class="r ac g10">
+            <div style="width:13px;height:13px;border-radius:4px;background:#825500;"></div>
+            <div class="h3" style="font-size:14px;">力量</div>
+            <div class="mono xs">#825500</div>
+          </div>
+          <div style="border-radius:26px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5);">
+            <div class="phone" style="--primary:#825500;--on-primary:#ffffff;--primary-container:#ffddb2;--on-primary-container:#624000;--secondary:#6f5b40;--on-secondary:#ffffff;--secondary-container:#fadebc;--on-secondary-container:#56442a;--tertiary:#416371;--on-tertiary:#ffffff;--tertiary-container:#c4e8f8;--on-tertiary-container:#294b58;--error:#ba1a1a;--on-error:#ffffff;--error-container:#ffdad6;--on-error-container:#93000a;--background:#fef8f5;--on-background:#1d1b1a;--surface:#fef8f5;--on-surface:#1d1b1a;--surface-variant:#ece1d6;--on-surface-variant:#4c463e;--surface-dim:#ded9d6;--surface-bright:#fef8f5;--surface-container-lowest:#ffffff;--surface-container-low:#f8f2ef;--surface-container:#f3edea;--surface-container-high:#ede7e4;--surface-container-highest:#e7e1de;--outline:#7e766d;--outline-variant:#cfc5bb;--inverse-surface:#32302e;--inverse-on-surface:#f5f0ec;--inverse-primary:#fcba58;--scrim:#000000;--primary-06:rgba(130,85,0,0.06);--primary-10:rgba(130,85,0,0.1);--primary-12:rgba(130,85,0,0.12);--primary-16:rgba(130,85,0,0.16);--primary-24:rgba(130,85,0,0.24);--primary-40:rgba(130,85,0,0.4);--shadow:rgba(24,18,10,.10);--inset-bottom:84px;"><div class="statusbar"><div>9:41</div><div style="display:flex;align-items:center;gap:5px;opacity:.9">
+    <svg width="15" height="14" viewBox="0 0 16 14" fill="currentColor" aria-hidden="true"><rect x="0" y="9" width="2.6" height="4" rx="1"/><rect x="4.4" y="6.4" width="2.6" height="6.6" rx="1"/><rect x="8.8" y="3.4" width="2.6" height="9.6" rx="1"/><rect x="13.2" y="0.6" width="2.6" height="12.4" rx="1" opacity=".35"/></svg>
+    <svg width="15" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.6 5.2a9.4 9.4 0 0112.8 0"/><path d="M4.3 8a5.6 5.6 0 017.4 0"/><circle cx="8" cy="11.2" r=".9" fill="currentColor" stroke="none"/></svg>
+    <svg width="24" height="12" viewBox="0 0 26 12" fill="none" aria-hidden="true"><rect x=".8" y=".8" width="21" height="10.4" rx="3" stroke="currentColor" stroke-width="1.3" opacity=".55"/><rect x="2.6" y="2.6" width="15.4" height="6.8" rx="1.8" fill="currentColor"/><path d="M23.4 4.2v3.6a2 2 0 000-3.6z" fill="currentColor" opacity=".55"/></svg>
+  </div></div>
+  <div class="content">
+    <div class="pad" style="padding-top:4px;display:flex;flex-direction:column;gap:12px;">
+
+      <header class="appbar">
+    <div class="row gap10">
+      <div class="wordmark" style="font-size:15px">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4.5v-5.5H14V9h5.5V3.5"/></svg>
+    GRADUS</div></div>
+    <div class="row gap8"><div class="pill accent"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3L6 13.5h4.6L9.8 21l7.6-10.8h-4.7z"/></svg> 本周 240 / 300</div></div>
+  </header>
+
+      <!-- rank hero: the staircase IS the progress bar -->
+      <section class="card" style="padding:19px 20px 18px;background:var(--surface-container-low);border:1px solid var(--outline-variant);">
+        <div class="between" style="align-items:flex-start;">
+          <div>
+            <div class="eyebrow">RANK III · CLIMBER</div>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-top:6px;">
+              <div class="display">Lv 3</div>
+              <div class="cap" style="margin-bottom:3px;">累计 640 / 900 XP</div>
+            </div>
+          </div>
+          <div style="width:50px;height:50px;position:relative;display:grid;place-items:center;">
+    <svg width="50" height="50" viewBox="0 0 50 50" style="position:absolute;inset:0"><path d="M6.5 0 H43.5 L50 6.5 V43.5 L43.5 50 H6.5 L0 43.5 V6.5 Z" fill="var(--primary-16)" stroke="var(--primary)" stroke-width="1.6"/></svg>
+    <div style="position:relative;display:grid;place-items:center;"><div style="display:flex;align-items:flex-end;gap:1.4px;height:15.0px;"><i style="width:2.3px;height:5.0px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:5.9px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:6.8px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:7.7px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:8.6px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:9.5px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:10.5px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:11.4px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:12.3px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:13.2px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:14.1px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:15.0px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i></div></div>
+  </div>
+        </div>
+
+        <div style="margin-top:13px;"><div style="display:flex;align-items:flex-end;gap:4px;height:30px;"><i style="flex:1;height:7.0px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:9.1px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:11.2px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:13.3px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:15.4px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:17.5px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:19.5px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:21.6px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:23.7px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:25.8px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:27.9px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:30.0px;border-radius:4px;background:var(--surface-container-highest);"></i></div></div>
+
+        <div class="between" style="margin-top:10px;">
+          <div class="cap">距 <b style="color:var(--on-surface);font-weight:600;">Rank IV · Ascender</b> 还差 260 XP</div>
+          <div class="mono" style="font-size:12.5px;color:var(--primary);font-weight:700;">48%</div>
+        </div>
+      </section>
+
+      <!-- weekly consistency -->
+      <section class="card" style="padding:15px 18px;">
+        <div class="between">
+          <div class="row gap8">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.4 3.1 5 5.7 5 8.6a5 5 0 01-10 0C7 9 8.4 7 10 5.6c.6 2 1.4 2.6 2 2.6.5 0 .3-2.4 0-5.2z"/></svg>
+            <div class="heading">连续 12 天</div>
+          </div>
+          <div class="cap">最长 21 天</div>
+        </div>
+        <div class="row" style="margin-top:12px;gap:6px;align-items:flex-end;">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:11px;border-radius:6px;background:var(--primary);border:1.5px solid var(--primary);"></div>
+              <div class="micro primary-text" style="font-weight:600;">一</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:14px;border-radius:6px;background:var(--primary);border:1.5px solid var(--primary);"></div>
+              <div class="micro primary-text" style="font-weight:600;">二</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:17px;border-radius:6px;background:var(--primary);border:1.5px solid var(--primary);"></div>
+              <div class="micro primary-text" style="font-weight:600;">三</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:20px;border-radius:6px;background:var(--primary);border:1.5px solid var(--primary);"></div>
+              <div class="micro primary-text" style="font-weight:600;">四</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:23px;border-radius:6px;background:var(--primary);border:1.5px solid var(--primary);"></div>
+              <div class="micro primary-text" style="font-weight:600;">五</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:26px;border-radius:6px;background:transparent;border:1.5px dashed var(--outline-variant);"></div>
+              <div class="micro muted" style="font-weight:400;">六</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:29px;border-radius:6px;background:transparent;border:1.5px solid var(--outline-variant);"></div>
+              <div class="micro muted" style="font-weight:400;">日</div>
+            </div>
+        </div>
+      </section>
+
+      <!-- today -->
+      <section class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:15px 18px 11px;">
+          <div class="between">
+            <div class="eyebrow">今日计划</div>
+            <div class="pill">推 · 胸部</div>
+          </div>
+          <div class="title" style="margin-top:5px;">Push Day A</div>
+        </div>
+        <div style="padding:0 18px;">
+          <div class="between" style="padding:9px 0;">
+              <div class="sub" style="font-weight:500;">杠铃卧推</div>
+              <div class="cap" style="font-variant-numeric:tabular-nums;">4 × 6–8 · 80 kg</div>
+            </div><div class="between" style="padding:9px 0;border-top:1px solid var(--outline-variant);">
+              <div class="sub" style="font-weight:500;">上斜哑铃卧推</div>
+              <div class="cap" style="font-variant-numeric:tabular-nums;">3 × 8–10 · 30 kg</div>
+            </div><div class="between" style="padding:9px 0;border-top:1px solid var(--outline-variant);">
+              <div class="sub" style="font-weight:500;">哑铃肩上推举</div>
+              <div class="cap" style="font-variant-numeric:tabular-nums;">3 × 8–10 · 22.5 kg</div>
+            </div>
+        </div>
+        <div style="padding:12px 18px 15px;">
+          <button class="btn" style="height:48px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--on-primary)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg> 开始训练 · 最高 +30 XP</button>
+        </div>
+      </section>
+
+      <div class="row gap10">
+        <button class="btn-2" style="flex:1;height:44px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg> 动作库</button>
+        <button class="btn-2" style="flex:1;height:44px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg> 让 AI 排计划</button>
+      </div>
+
+    </div>
+  </div>
+  <nav class="nav"><div class="nav-item on"><div class="nav-ind"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></div>训练</div><div class="nav-item"><div class="nav-ind"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4v-5h4v-5h4V5h4"/></svg></div>等级</div><div class="nav-item"><div class="nav-ind"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></div>教练</div><div class="nav-item"><div class="nav-ind"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/></svg></div>洞察</div><div class="nav-item"><div class="nav-ind"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c1-3.6 3.9-5.5 7.5-5.5s6.5 1.9 7.5 5.5"/></svg></div>我的</div></nav></div>
+          </div>
+          <div class="r ac g8">
+            <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>primary 4.5:1</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>onSurface 7:1</span>
+          </div>
+        </div><div class="c g12" style="align-items:center;">
+          <div class="r ac g10">
+            <div style="width:13px;height:13px;border-radius:4px;background:#2f6b30;"></div>
+            <div class="h3" style="font-size:14px;">成长</div>
+            <div class="mono xs">#2f6b30</div>
+          </div>
+          <div style="border-radius:26px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5);">
+            <div class="phone" style="--primary:#2f6b30;--on-primary:#ffffff;--primary-container:#b1f3a9;--on-primary-container:#14521a;--secondary:#52634f;--on-secondary:#ffffff;--secondary-container:#d6e8ce;--on-secondary-container:#3b4b38;--tertiary:#3d6569;--on-tertiary:#ffffff;--tertiary-container:#c0eaef;--on-tertiary-container:#254d51;--error:#ba1a1a;--on-error:#ffffff;--error-container:#ffdad6;--on-error-container:#93000a;--background:#fcf9f6;--on-background:#1b1c1a;--surface:#fcf9f6;--on-surface:#1b1c1a;--surface-variant:#e1e3dc;--on-surface-variant:#444842;--surface-dim:#dcdad7;--surface-bright:#fcf9f6;--surface-container-lowest:#ffffff;--surface-container-low:#f6f3f1;--surface-container:#f0edeb;--surface-container-high:#eae8e5;--surface-container-highest:#e4e2e0;--outline:#757872;--outline-variant:#c5c7c0;--inverse-surface:#30302f;--inverse-on-surface:#f3f0ee;--inverse-primary:#96d68f;--scrim:#000000;--primary-06:rgba(47,107,48,0.06);--primary-10:rgba(47,107,48,0.1);--primary-12:rgba(47,107,48,0.12);--primary-16:rgba(47,107,48,0.16);--primary-24:rgba(47,107,48,0.24);--primary-40:rgba(47,107,48,0.4);--shadow:rgba(24,18,10,.10);--inset-bottom:84px;"><div class="statusbar"><div>9:41</div><div style="display:flex;align-items:center;gap:5px;opacity:.9">
+    <svg width="15" height="14" viewBox="0 0 16 14" fill="currentColor" aria-hidden="true"><rect x="0" y="9" width="2.6" height="4" rx="1"/><rect x="4.4" y="6.4" width="2.6" height="6.6" rx="1"/><rect x="8.8" y="3.4" width="2.6" height="9.6" rx="1"/><rect x="13.2" y="0.6" width="2.6" height="12.4" rx="1" opacity=".35"/></svg>
+    <svg width="15" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.6 5.2a9.4 9.4 0 0112.8 0"/><path d="M4.3 8a5.6 5.6 0 017.4 0"/><circle cx="8" cy="11.2" r=".9" fill="currentColor" stroke="none"/></svg>
+    <svg width="24" height="12" viewBox="0 0 26 12" fill="none" aria-hidden="true"><rect x=".8" y=".8" width="21" height="10.4" rx="3" stroke="currentColor" stroke-width="1.3" opacity=".55"/><rect x="2.6" y="2.6" width="15.4" height="6.8" rx="1.8" fill="currentColor"/><path d="M23.4 4.2v3.6a2 2 0 000-3.6z" fill="currentColor" opacity=".55"/></svg>
+  </div></div>
+  <div class="content">
+    <div class="pad" style="padding-top:4px;display:flex;flex-direction:column;gap:12px;">
+
+      <header class="appbar">
+    <div class="row gap10">
+      <div class="wordmark" style="font-size:15px">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4.5v-5.5H14V9h5.5V3.5"/></svg>
+    GRADUS</div></div>
+    <div class="row gap8"><div class="pill accent"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3L6 13.5h4.6L9.8 21l7.6-10.8h-4.7z"/></svg> 本周 240 / 300</div></div>
+  </header>
+
+      <!-- rank hero: the staircase IS the progress bar -->
+      <section class="card" style="padding:19px 20px 18px;background:var(--surface-container-low);border:1px solid var(--outline-variant);">
+        <div class="between" style="align-items:flex-start;">
+          <div>
+            <div class="eyebrow">RANK III · CLIMBER</div>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-top:6px;">
+              <div class="display">Lv 3</div>
+              <div class="cap" style="margin-bottom:3px;">累计 640 / 900 XP</div>
+            </div>
+          </div>
+          <div style="width:50px;height:50px;position:relative;display:grid;place-items:center;">
+    <svg width="50" height="50" viewBox="0 0 50 50" style="position:absolute;inset:0"><path d="M6.5 0 H43.5 L50 6.5 V43.5 L43.5 50 H6.5 L0 43.5 V6.5 Z" fill="var(--primary-16)" stroke="var(--primary)" stroke-width="1.6"/></svg>
+    <div style="position:relative;display:grid;place-items:center;"><div style="display:flex;align-items:flex-end;gap:1.4px;height:15.0px;"><i style="width:2.3px;height:5.0px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:5.9px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:6.8px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:7.7px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:8.6px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:9.5px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:10.5px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:11.4px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:12.3px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:13.2px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:14.1px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:15.0px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i></div></div>
+  </div>
+        </div>
+
+        <div style="margin-top:13px;"><div style="display:flex;align-items:flex-end;gap:4px;height:30px;"><i style="flex:1;height:7.0px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:9.1px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:11.2px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:13.3px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:15.4px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:17.5px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:19.5px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:21.6px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:23.7px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:25.8px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:27.9px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:30.0px;border-radius:4px;background:var(--surface-container-highest);"></i></div></div>
+
+        <div class="between" style="margin-top:10px;">
+          <div class="cap">距 <b style="color:var(--on-surface);font-weight:600;">Rank IV · Ascender</b> 还差 260 XP</div>
+          <div class="mono" style="font-size:12.5px;color:var(--primary);font-weight:700;">48%</div>
+        </div>
+      </section>
+
+      <!-- weekly consistency -->
+      <section class="card" style="padding:15px 18px;">
+        <div class="between">
+          <div class="row gap8">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.4 3.1 5 5.7 5 8.6a5 5 0 01-10 0C7 9 8.4 7 10 5.6c.6 2 1.4 2.6 2 2.6.5 0 .3-2.4 0-5.2z"/></svg>
+            <div class="heading">连续 12 天</div>
+          </div>
+          <div class="cap">最长 21 天</div>
+        </div>
+        <div class="row" style="margin-top:12px;gap:6px;align-items:flex-end;">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:11px;border-radius:6px;background:var(--primary);border:1.5px solid var(--primary);"></div>
+              <div class="micro primary-text" style="font-weight:600;">一</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:14px;border-radius:6px;background:var(--primary);border:1.5px solid var(--primary);"></div>
+              <div class="micro primary-text" style="font-weight:600;">二</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:17px;border-radius:6px;background:var(--primary);border:1.5px solid var(--primary);"></div>
+              <div class="micro primary-text" style="font-weight:600;">三</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:20px;border-radius:6px;background:var(--primary);border:1.5px solid var(--primary);"></div>
+              <div class="micro primary-text" style="font-weight:600;">四</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:23px;border-radius:6px;background:var(--primary);border:1.5px solid var(--primary);"></div>
+              <div class="micro primary-text" style="font-weight:600;">五</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:26px;border-radius:6px;background:transparent;border:1.5px dashed var(--outline-variant);"></div>
+              <div class="micro muted" style="font-weight:400;">六</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:29px;border-radius:6px;background:transparent;border:1.5px solid var(--outline-variant);"></div>
+              <div class="micro muted" style="font-weight:400;">日</div>
+            </div>
+        </div>
+      </section>
+
+      <!-- today -->
+      <section class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:15px 18px 11px;">
+          <div class="between">
+            <div class="eyebrow">今日计划</div>
+            <div class="pill">推 · 胸部</div>
+          </div>
+          <div class="title" style="margin-top:5px;">Push Day A</div>
+        </div>
+        <div style="padding:0 18px;">
+          <div class="between" style="padding:9px 0;">
+              <div class="sub" style="font-weight:500;">杠铃卧推</div>
+              <div class="cap" style="font-variant-numeric:tabular-nums;">4 × 6–8 · 80 kg</div>
+            </div><div class="between" style="padding:9px 0;border-top:1px solid var(--outline-variant);">
+              <div class="sub" style="font-weight:500;">上斜哑铃卧推</div>
+              <div class="cap" style="font-variant-numeric:tabular-nums;">3 × 8–10 · 30 kg</div>
+            </div><div class="between" style="padding:9px 0;border-top:1px solid var(--outline-variant);">
+              <div class="sub" style="font-weight:500;">哑铃肩上推举</div>
+              <div class="cap" style="font-variant-numeric:tabular-nums;">3 × 8–10 · 22.5 kg</div>
+            </div>
+        </div>
+        <div style="padding:12px 18px 15px;">
+          <button class="btn" style="height:48px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--on-primary)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg> 开始训练 · 最高 +30 XP</button>
+        </div>
+      </section>
+
+      <div class="row gap10">
+        <button class="btn-2" style="flex:1;height:44px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg> 动作库</button>
+        <button class="btn-2" style="flex:1;height:44px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg> 让 AI 排计划</button>
+      </div>
+
+    </div>
+  </div>
+  <nav class="nav"><div class="nav-item on"><div class="nav-ind"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></div>训练</div><div class="nav-item"><div class="nav-ind"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4v-5h4v-5h4V5h4"/></svg></div>等级</div><div class="nav-item"><div class="nav-ind"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></div>教练</div><div class="nav-item"><div class="nav-ind"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/></svg></div>洞察</div><div class="nav-item"><div class="nav-ind"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c1-3.6 3.9-5.5 7.5-5.5s6.5 1.9 7.5 5.5"/></svg></div>我的</div></nav></div>
+          </div>
+          <div class="r ac g8">
+            <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>primary 4.5:1</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>onSurface 7:1</span>
+          </div>
+        </div><div class="c g12" style="align-items:center;">
+          <div class="r ac g10">
+            <div style="width:13px;height:13px;border-radius:4px;background:#2e5f9e;"></div>
+            <div class="h3" style="font-size:14px;">自律</div>
+            <div class="mono xs">#2e5f9e</div>
+          </div>
+          <div style="border-radius:26px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5);">
+            <div class="phone" style="--primary:#2e5f9e;--on-primary:#ffffff;--primary-container:#d5e3ff;--on-primary-container:#084785;--secondary:#555f71;--on-secondary:#ffffff;--secondary-container:#d9e3f8;--on-secondary-container:#3d4758;--tertiary:#7e5358;--on-tertiary:#ffffff;--tertiary-container:#ffd9dd;--on-tertiary-container:#633c41;--error:#ba1a1a;--on-error:#ffffff;--error-container:#ffdad6;--on-error-container:#93000a;--background:#fcf8f9;--on-background:#1c1b1c;--surface:#fcf8f9;--on-surface:#1c1b1c;--surface-variant:#e2e2e7;--on-surface-variant:#45474b;--surface-dim:#dcd9da;--surface-bright:#fcf8f9;--surface-container-lowest:#ffffff;--surface-container-low:#f6f3f3;--surface-container:#f0edee;--surface-container-high:#eae7e8;--surface-container-highest:#e5e2e2;--outline:#76777b;--outline-variant:#c6c6cb;--inverse-surface:#313031;--inverse-on-surface:#f3f0f1;--inverse-primary:#a7c8ff;--scrim:#000000;--primary-06:rgba(46,95,158,0.06);--primary-10:rgba(46,95,158,0.1);--primary-12:rgba(46,95,158,0.12);--primary-16:rgba(46,95,158,0.16);--primary-24:rgba(46,95,158,0.24);--primary-40:rgba(46,95,158,0.4);--shadow:rgba(24,18,10,.10);--inset-bottom:84px;"><div class="statusbar"><div>9:41</div><div style="display:flex;align-items:center;gap:5px;opacity:.9">
+    <svg width="15" height="14" viewBox="0 0 16 14" fill="currentColor" aria-hidden="true"><rect x="0" y="9" width="2.6" height="4" rx="1"/><rect x="4.4" y="6.4" width="2.6" height="6.6" rx="1"/><rect x="8.8" y="3.4" width="2.6" height="9.6" rx="1"/><rect x="13.2" y="0.6" width="2.6" height="12.4" rx="1" opacity=".35"/></svg>
+    <svg width="15" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.6 5.2a9.4 9.4 0 0112.8 0"/><path d="M4.3 8a5.6 5.6 0 017.4 0"/><circle cx="8" cy="11.2" r=".9" fill="currentColor" stroke="none"/></svg>
+    <svg width="24" height="12" viewBox="0 0 26 12" fill="none" aria-hidden="true"><rect x=".8" y=".8" width="21" height="10.4" rx="3" stroke="currentColor" stroke-width="1.3" opacity=".55"/><rect x="2.6" y="2.6" width="15.4" height="6.8" rx="1.8" fill="currentColor"/><path d="M23.4 4.2v3.6a2 2 0 000-3.6z" fill="currentColor" opacity=".55"/></svg>
+  </div></div>
+  <div class="content">
+    <div class="pad" style="padding-top:4px;display:flex;flex-direction:column;gap:12px;">
+
+      <header class="appbar">
+    <div class="row gap10">
+      <div class="wordmark" style="font-size:15px">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4.5v-5.5H14V9h5.5V3.5"/></svg>
+    GRADUS</div></div>
+    <div class="row gap8"><div class="pill accent"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3L6 13.5h4.6L9.8 21l7.6-10.8h-4.7z"/></svg> 本周 240 / 300</div></div>
+  </header>
+
+      <!-- rank hero: the staircase IS the progress bar -->
+      <section class="card" style="padding:19px 20px 18px;background:var(--surface-container-low);border:1px solid var(--outline-variant);">
+        <div class="between" style="align-items:flex-start;">
+          <div>
+            <div class="eyebrow">RANK III · CLIMBER</div>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-top:6px;">
+              <div class="display">Lv 3</div>
+              <div class="cap" style="margin-bottom:3px;">累计 640 / 900 XP</div>
+            </div>
+          </div>
+          <div style="width:50px;height:50px;position:relative;display:grid;place-items:center;">
+    <svg width="50" height="50" viewBox="0 0 50 50" style="position:absolute;inset:0"><path d="M6.5 0 H43.5 L50 6.5 V43.5 L43.5 50 H6.5 L0 43.5 V6.5 Z" fill="var(--primary-16)" stroke="var(--primary)" stroke-width="1.6"/></svg>
+    <div style="position:relative;display:grid;place-items:center;"><div style="display:flex;align-items:flex-end;gap:1.4px;height:15.0px;"><i style="width:2.3px;height:5.0px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:5.9px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:6.8px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:7.7px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:8.6px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:9.5px;border-radius:1.5px;background:var(--primary);border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:10.5px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:11.4px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:12.3px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:13.2px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:14.1px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i><i style="width:2.3px;height:15.0px;border-radius:1.5px;background:transparent;border:1.3px solid var(--primary);"></i></div></div>
+  </div>
+        </div>
+
+        <div style="margin-top:13px;"><div style="display:flex;align-items:flex-end;gap:4px;height:30px;"><i style="flex:1;height:7.0px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:9.1px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:11.2px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:13.3px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:15.4px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:17.5px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:19.5px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:21.6px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:23.7px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:25.8px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:27.9px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:30.0px;border-radius:4px;background:var(--surface-container-highest);"></i></div></div>
+
+        <div class="between" style="margin-top:10px;">
+          <div class="cap">距 <b style="color:var(--on-surface);font-weight:600;">Rank IV · Ascender</b> 还差 260 XP</div>
+          <div class="mono" style="font-size:12.5px;color:var(--primary);font-weight:700;">48%</div>
+        </div>
+      </section>
+
+      <!-- weekly consistency -->
+      <section class="card" style="padding:15px 18px;">
+        <div class="between">
+          <div class="row gap8">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.4 3.1 5 5.7 5 8.6a5 5 0 01-10 0C7 9 8.4 7 10 5.6c.6 2 1.4 2.6 2 2.6.5 0 .3-2.4 0-5.2z"/></svg>
+            <div class="heading">连续 12 天</div>
+          </div>
+          <div class="cap">最长 21 天</div>
+        </div>
+        <div class="row" style="margin-top:12px;gap:6px;align-items:flex-end;">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:11px;border-radius:6px;background:var(--primary);border:1.5px solid var(--primary);"></div>
+              <div class="micro primary-text" style="font-weight:600;">一</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:14px;border-radius:6px;background:var(--primary);border:1.5px solid var(--primary);"></div>
+              <div class="micro primary-text" style="font-weight:600;">二</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:17px;border-radius:6px;background:var(--primary);border:1.5px solid var(--primary);"></div>
+              <div class="micro primary-text" style="font-weight:600;">三</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:20px;border-radius:6px;background:var(--primary);border:1.5px solid var(--primary);"></div>
+              <div class="micro primary-text" style="font-weight:600;">四</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:23px;border-radius:6px;background:var(--primary);border:1.5px solid var(--primary);"></div>
+              <div class="micro primary-text" style="font-weight:600;">五</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:26px;border-radius:6px;background:transparent;border:1.5px dashed var(--outline-variant);"></div>
+              <div class="micro muted" style="font-weight:400;">六</div>
+            </div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:100%;height:29px;border-radius:6px;background:transparent;border:1.5px solid var(--outline-variant);"></div>
+              <div class="micro muted" style="font-weight:400;">日</div>
+            </div>
+        </div>
+      </section>
+
+      <!-- today -->
+      <section class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:15px 18px 11px;">
+          <div class="between">
+            <div class="eyebrow">今日计划</div>
+            <div class="pill">推 · 胸部</div>
+          </div>
+          <div class="title" style="margin-top:5px;">Push Day A</div>
+        </div>
+        <div style="padding:0 18px;">
+          <div class="between" style="padding:9px 0;">
+              <div class="sub" style="font-weight:500;">杠铃卧推</div>
+              <div class="cap" style="font-variant-numeric:tabular-nums;">4 × 6–8 · 80 kg</div>
+            </div><div class="between" style="padding:9px 0;border-top:1px solid var(--outline-variant);">
+              <div class="sub" style="font-weight:500;">上斜哑铃卧推</div>
+              <div class="cap" style="font-variant-numeric:tabular-nums;">3 × 8–10 · 30 kg</div>
+            </div><div class="between" style="padding:9px 0;border-top:1px solid var(--outline-variant);">
+              <div class="sub" style="font-weight:500;">哑铃肩上推举</div>
+              <div class="cap" style="font-variant-numeric:tabular-nums;">3 × 8–10 · 22.5 kg</div>
+            </div>
+        </div>
+        <div style="padding:12px 18px 15px;">
+          <button class="btn" style="height:48px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--on-primary)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg> 开始训练 · 最高 +30 XP</button>
+        </div>
+      </section>
+
+      <div class="row gap10">
+        <button class="btn-2" style="flex:1;height:44px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg> 动作库</button>
+        <button class="btn-2" style="flex:1;height:44px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg> 让 AI 排计划</button>
+      </div>
+
+    </div>
+  </div>
+  <nav class="nav"><div class="nav-item on"><div class="nav-ind"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></div>训练</div><div class="nav-item"><div class="nav-ind"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4v-5h4v-5h4V5h4"/></svg></div>等级</div><div class="nav-item"><div class="nav-ind"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></div>教练</div><div class="nav-item"><div class="nav-ind"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/></svg></div>洞察</div><div class="nav-item"><div class="nav-ind"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c1-3.6 3.9-5.5 7.5-5.5s6.5 1.9 7.5 5.5"/></svg></div>我的</div></nav></div>
+          </div>
+          <div class="r ac g8">
+            <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>primary 4.5:1</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>onSurface 7:1</span>
+          </div>
+        </div>
+    </div>
+
+    <div class="r g20" style="margin-top:30px;">
+      <div class="panel c g14" style="flex:1 1 62%;">
+        <div class="sec">分层检查</div>
+        <div class="r g16">
+          <div class="c g8" style="flex:1;">
+              <div class="r g4">
+                <div style="flex:1;height:22px;background:#fef8f5;"></div><div style="flex:1;height:22px;background:#f8f2ef;"></div><div style="flex:1;height:22px;background:#f3edea;"></div><div style="flex:1;height:22px;background:#ede7e4;"></div><div style="flex:1;height:22px;background:#e7e1de;"></div><div style="flex:1;height:22px;background:#cfc5bb;"></div>
+              </div>
+              <div class="r bw"><div class="xs">力量 表面 5 阶</div><div class="mono xs">Δ 1.17</div></div>
+            </div><div class="c g8" style="flex:1;">
+              <div class="r g4">
+                <div style="flex:1;height:22px;background:#fcf9f6;"></div><div style="flex:1;height:22px;background:#f6f3f1;"></div><div style="flex:1;height:22px;background:#f0edeb;"></div><div style="flex:1;height:22px;background:#eae8e5;"></div><div style="flex:1;height:22px;background:#e4e2e0;"></div><div style="flex:1;height:22px;background:#c5c7c0;"></div>
+              </div>
+              <div class="r bw"><div class="xs">成长 表面 5 阶</div><div class="mono xs">Δ 1.17</div></div>
+            </div><div class="c g8" style="flex:1;">
+              <div class="r g4">
+                <div style="flex:1;height:22px;background:#fcf8f9;"></div><div style="flex:1;height:22px;background:#f6f3f3;"></div><div style="flex:1;height:22px;background:#f0edee;"></div><div style="flex:1;height:22px;background:#eae7e8;"></div><div style="flex:1;height:22px;background:#e5e2e2;"></div><div style="flex:1;height:22px;background:#c6c6cb;"></div>
+              </div>
+              <div class="r bw"><div class="xs">自律 表面 5 阶</div><div class="mono xs">Δ 1.17</div></div>
+            </div>
+        </div>
+        <div class="sm">表面阶差 ≥ 1.03 即可分层；亮色卡片改用「1px outline-variant + 无阴影」，比投影更干净。</div>
+      </div>
+      <div class="panel c g12" style="flex:1 1 38%;">
+        <div class="sec">已知偏差</div>
+        <div class="r g10 ai">
+          <div style="width:5px;height:5px;border-radius:99px;background:#F0B24A;margin-top:8px;flex:0 0 auto;"></div>
+          <div class="sm">亮色 outline（分隔线色）对背景的对比度为 <b class="mono" style="color:#EDEAE7">4.25:1</b>，
+          作为非文本元素已满足 3:1，但若用作文字色会低于 4.5。规范中已将 outline 限定为「仅边框与分隔线」，
+          文字一律用 onSurfaceVariant（≥ 6.5:1）。</div>
+        </div>
+        <hr class="hair">
+        <div class="sec">结论</div>
+        <div class="sm">三套配色的亮色均可用，无需单独调色。深色仍是主场景（训练中、夜间），亮色用于日间与户外。</div>
+      </div>
+    </div>
+  </div></body></html>

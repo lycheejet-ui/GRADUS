@@ -1,0 +1,397 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GRADUS v2 · 概念与母题</title>
+<style>
+@font-face{font-family:'Space Grotesk';src:url('../fonts/SpaceGrotesk-var.woff2') format('woff2');font-weight:300 700;font-display:block;}
+@font-face{font-family:'Inter';src:url('../fonts/Inter-var.woff2') format('woff2');font-weight:100 900;font-display:block;}
+
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:#000;}
+body{-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;}
+
+.phone{
+  width:390px;height:844px;position:relative;overflow:hidden;
+  background:var(--background);color:var(--on-surface);
+  font-family:Inter,'PingFang SC','Noto Sans SC','Noto Sans CJK SC',sans-serif;
+  font-size:14px;line-height:22px;
+  --sg:'Space Grotesk','Inter','PingFang SC',sans-serif;
+  isolation:isolate;
+}
+
+/* ---------- type ---------- */
+.display{font-family:var(--sg);font-weight:700;font-size:40px;line-height:42px;letter-spacing:-1.5px;}
+.hero-num{font-family:var(--sg);font-weight:700;font-size:34px;line-height:36px;letter-spacing:-1.2px;font-variant-numeric:tabular-nums;}
+.title{font-family:var(--sg);font-weight:700;font-size:21px;line-height:27px;letter-spacing:-.4px;}
+.heading{font-family:var(--sg);font-weight:700;font-size:16px;line-height:21px;letter-spacing:-.2px;}
+.sub{font-size:15px;font-weight:600;line-height:20px;letter-spacing:-.1px;}
+.body{font-size:14px;line-height:22px;}
+.cap{font-size:12.5px;line-height:18px;color:var(--on-surface-variant);}
+.micro{font-size:11px;line-height:14px;letter-spacing:.1px;}
+.eyebrow{
+  font-family:var(--sg);font-weight:600;font-size:11px;line-height:14px;
+  letter-spacing:1.7px;text-transform:uppercase;color:var(--on-surface-variant);
+}
+.num{font-family:var(--sg);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px;}
+.mono{font-family:var(--sg);font-variant-numeric:tabular-nums;letter-spacing:-.2px;}
+.muted{color:var(--on-surface-variant);}
+.primary-text{color:var(--primary);}
+
+/* ---------- layout ---------- */
+.statusbar{
+  height:44px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px 0 24px;font-size:12.5px;font-weight:600;letter-spacing:.2px;
+  color:var(--on-surface);position:relative;z-index:5;
+}
+.content{position:absolute;left:0;right:0;top:44px;bottom:var(--inset-bottom,0px);overflow:hidden;}
+.pad{padding:0 20px;}
+
+.row{display:flex;align-items:center;}
+.between{display:flex;align-items:center;justify-content:space-between;}
+.col{display:flex;flex-direction:column;}
+.gap4{gap:4px}.gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}.gap14{gap:14px}.gap16{gap:16px}.gap18{gap:18px}.gap20{gap:20px}
+
+/* ---------- surfaces ---------- */
+.card{
+  background:var(--surface-container-low);border-radius:24px;padding:18px;
+  position:relative;
+}
+.card-flat{background:var(--surface-container);border-radius:20px;padding:16px;}
+.hair{height:1px;background:var(--outline-variant);opacity:.55;border:0;margin:0;}
+
+/* ---------- header ---------- */
+.appbar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;}
+.wordmark{display:flex;align-items:center;gap:9px;font-family:var(--sg);font-weight:700;font-size:15px;letter-spacing:2.2px;}
+.iconbtn{
+  width:40px;height:40px;border-radius:999px;display:grid;place-items:center;
+  color:var(--on-surface);background:transparent;border:0;
+}
+.iconbtn.subtle{background:var(--surface-container-high);}
+
+/* ---------- buttons ---------- */
+.btn{
+  height:54px;border-radius:18px;border:0;width:100%;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  font-family:Inter,sans-serif;font-size:15.5px;font-weight:600;letter-spacing:.1px;
+  background:var(--primary);color:var(--on-primary);
+}
+.btn-2{
+  height:52px;border-radius:18px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:transparent;color:var(--on-surface);
+  border:1px solid var(--outline-variant);font-family:Inter,sans-serif;font-size:15px;font-weight:600;
+}
+.btn-ghost{
+  height:44px;border-radius:14px;padding:0 16px;border:0;background:var(--surface-container-high);
+  color:var(--on-surface);font-family:Inter,sans-serif;font-size:14px;font-weight:600;
+  display:inline-flex;align-items:center;gap:7px;
+}
+
+/* ---------- chips ---------- */
+.chip{
+  height:36px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:500;white-space:nowrap;
+  background:transparent;color:var(--on-surface-variant);border:1px solid var(--outline-variant);
+}
+.chip.on{background:var(--primary-16);color:var(--primary);border-color:var(--primary-40);font-weight:600;}
+
+/* ---------- badge / pill ---------- */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;
+  font-size:11.5px;font-weight:600;letter-spacing:.2px;
+  background:var(--surface-container-high);color:var(--on-surface-variant);
+}
+.pill.accent{background:var(--primary-16);color:var(--primary);}
+
+/* ---------- nav ---------- */
+.nav{
+  position:absolute;left:0;right:0;bottom:0;height:84px;padding:0 8px 10px;
+  display:flex;align-items:flex-start;
+  background:var(--surface-container-low);
+  border-top:1px solid var(--outline-variant);
+  z-index:6;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:9px;
+  font-size:10.5px;font-weight:500;letter-spacing:.1px;color:var(--on-surface-variant);
+}
+.nav-ind{
+  width:56px;height:30px;border-radius:999px;display:grid;place-items:center;margin-bottom:1px;
+}
+.nav-item.on{color:var(--primary);font-weight:600;}
+.nav-item.on .nav-ind{background:var(--primary-16);}
+
+/* ---------- misc ---------- */
+.track{height:8px;border-radius:999px;background:var(--surface-container-highest);overflow:hidden;}
+.track > i{display:block;height:100%;border-radius:999px;background:var(--primary);}
+.avatar{
+  width:40px;height:40px;border-radius:14px;display:grid;place-items:center;
+  font-family:var(--sg);font-weight:700;font-size:15px;
+  background:var(--primary-16);color:var(--primary);
+}
+.kbd{font-family:var(--sg);font-weight:600;font-size:11px;letter-spacing:.6px;color:var(--on-surface-variant);}
+
+
+body{background:#0C0C0D;}
+.board{width:100%;padding:52px 64px 60px;color:#EDEAE7;
+  font-family:Inter,'PingFang SC','Noto Sans SC',sans-serif;font-size:13.5px;line-height:21px;}
+.sec{font-family:'Space Grotesk';font-weight:600;font-size:10.5px;letter-spacing:2px;
+  text-transform:uppercase;color:#918C85;}
+.h1{font-family:'Space Grotesk';font-weight:700;font-size:44px;line-height:46px;letter-spacing:-1.6px;}
+.h2{font-family:'Space Grotesk';font-weight:700;font-size:21px;line-height:26px;letter-spacing:-.4px;}
+.h3{font-family:'Space Grotesk';font-weight:700;font-size:15px;line-height:20px;letter-spacing:-.1px;}
+.bd{font-size:13.5px;line-height:21px;color:#A8A29B;}
+.sm{font-size:12px;line-height:18px;color:#A8A29B;}
+.xs{font-size:11px;line-height:15px;color:#918C85;}
+.mono{font-family:'Space Grotesk';font-variant-numeric:tabular-nums;letter-spacing:.2px;}
+.panel{background:#151515;border:1px solid #262523;border-radius:22px;padding:22px;}
+.hair{height:1px;background:#262523;border:0;margin:0;}
+.r{display:flex;}.c{display:flex;flex-direction:column;}
+.bw{justify-content:space-between;}.ac{align-items:center;}.ai{align-items:flex-start;}
+.g8{gap:8px}.g10{gap:10px}.g12{gap:12px}.g14{gap:14px}.g16{gap:16px}.g18{gap:18px}.g20{gap:20px}.g24{gap:24px}.g28{gap:28px}.g32{gap:32px}
+.phone{flex:0 0 auto;}
+.mini{border-radius:20px;padding:16px;font-family:Inter,'PingFang SC',sans-serif;font-size:13px;}
+.tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;
+  font-size:11px;font-weight:600;letter-spacing:.2px;background:#222120;color:#A8A29B;}
+
+</style></head><body>
+  <div class="board" style="--primary:#fcba58;--on-primary:#452b00;--primary-container:#624000;--on-primary-container:#ffddb2;--secondary:#ddc2a1;--on-secondary:#3e2d16;--secondary-container:#56442a;--on-secondary-container:#fadebc;--tertiary:#a9ccdc;--on-tertiary:#0f3541;--tertiary-container:#294b58;--on-tertiary-container:#c4e8f8;--error:#ffb4ab;--on-error:#690005;--error-container:#93000a;--on-error-container:#ffdad6;--background:#151312;--on-background:#e7e1de;--surface:#151312;--on-surface:#e7e1de;--surface-variant:#4c463e;--on-surface-variant:#cfc5bb;--surface-dim:#151312;--surface-bright:#3b3937;--surface-container-lowest:#0f0e0c;--surface-container-low:#1d1b1a;--surface-container:#211f1e;--surface-container-high:#2c2a28;--surface-container-highest:#373432;--outline:#988f86;--outline-variant:#4c463e;--inverse-surface:#e7e1de;--inverse-on-surface:#32302e;--inverse-primary:#825500;--scrim:#000000;--primary-06:rgba(252,186,88,0.06);--primary-10:rgba(252,186,88,0.1);--primary-12:rgba(252,186,88,0.12);--primary-16:rgba(252,186,88,0.16);--primary-24:rgba(252,186,88,0.24);--primary-40:rgba(252,186,88,0.4);--shadow:rgba(0,0,0,.55);">
+
+    <div class="r bw ai g32" style="margin-bottom:40px;">
+      <div>
+        <div class="sec">GRADUS · Redesign v2 · Material Design 3</div>
+        <div class="h1" style="margin-top:16px;">Every rep.<br>One step higher.</div>
+        <div class="bd" style="margin-top:16px;max-width:560px;">
+          视觉语言同时承载两件事：<b style="color:#EDEAE7">循序渐进的训练</b>，与<b style="color:#EDEAE7">靠积累换来的等级</b>。
+          母题因此只有一个 —— 上升的台阶。
+        </div>
+      </div>
+      <div class="c" style="align-items:flex-end;gap:14px;">
+        <div class="r ac g10">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fcba58" stroke-width="2.6"
+            stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.5v-5.5H14V9h5.5V3.5"/></svg>
+          <div style="font-family:'Space Grotesk';font-weight:700;font-size:30px;letter-spacing:5px;">GRADUS</div>
+        </div>
+        <div class="xs" style="letter-spacing:1.4px;">LATIN · 台阶 / 步 · 逐级而上</div>
+      </div>
+    </div>
+
+    <div class="r g24 ai" style="align-items:stretch;">
+
+      <!-- anatomy -->
+      <div class="panel c g18" style="flex:0 0 470px;">
+        <div class="bw r ac">
+          <div class="sec">母题的三种尺寸</div>
+          <div class="tag">同一几何</div>
+        </div>
+        <div class="c g10" style="">
+          <div class="r bw ac"><div class="h3">进度阶梯</div><div class="mono xs">12 格 · 高 7→30px · 间隙 4px · 圆角 4px</div></div>
+          <div class="c" style="min-height:32px;justify-content:flex-end;"><div style="display:flex;align-items:flex-end;gap:4px;height:32px;"><i style="flex:1;height:7.0px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:9.1px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:11.2px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:13.3px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:15.4px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:17.5px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:19.5px;border-radius:4px;background:var(--primary);"></i><i style="flex:1;height:21.6px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:23.7px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:25.8px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:27.9px;border-radius:4px;background:var(--surface-container-highest);"></i><i style="flex:1;height:30.0px;border-radius:4px;background:var(--surface-container-highest);"></i></div></div>
+          <div class="sm">格子高度固定递增，只有填充数量变化 —— 空态也读得出「向上」。</div>
+        </div><div class="c g10" style="padding-top:18px;border-top:1px solid #262523;">
+          <div class="r bw ac"><div class="h3">等级台</div><div class="mono xs">7 级 · 高 26→98px · 当前级实心 + 上三角</div></div>
+          <div class="c" style="min-height:98px;justify-content:flex-end;"><div style="display:flex;align-items:flex-end;gap:6px;height:98px;width:100%;">
+        <div style="flex:1;height:18px;border-radius:6px 6px 2px 2px;background:rgba(252,186,88,0.32);"></div><div style="flex:1;height:31px;border-radius:6px 6px 2px 2px;background:rgba(252,186,88,0.32);"></div><div style="flex:1;height:44px;border-radius:6px 6px 2px 2px;background:var(--primary);"></div><div style="flex:1;height:57px;border-radius:6px 6px 2px 2px;background:#2c2a28;"></div><div style="flex:1;height:70px;border-radius:6px 6px 2px 2px;background:#2c2a28;"></div><div style="flex:1;height:83px;border-radius:6px 6px 2px 2px;background:#2c2a28;"></div><div style="flex:1;height:96px;border-radius:6px 6px 2px 2px;background:#2c2a28;"></div>
+      </div></div>
+          <div class="sm">不是抽象图表，是真的台子 —— 当前级站在哪一级一眼可见。</div>
+        </div><div class="c g10" style="padding-top:18px;border-top:1px solid #262523;">
+          <div class="r bw ac"><div class="h3">成就勋章</div><div class="mono xs">缺角八边形 · 内嵌 7 柱 · 56px</div></div>
+          <div class="c" style="min-height:62px;justify-content:flex-end;"><div style="display:flex;gap:14px;align-items:center;">
+        <div style="width:62px;height:62px;position:relative;display:grid;place-items:center;">
+    <svg width="62" height="62" viewBox="0 0 62 62" style="position:absolute;inset:0">
+      <path d="M8.06 0 H53.94 L62 8.06 V53.94 L53.94 62 H8.06 L0 53.94 V8.06 Z" fill="rgba(252,186,88,0.16)" stroke="#fcba58" stroke-width="1.6"/></svg>
+    <div style="position:relative;display:flex;align-items:flex-end;gap:1.7px;height:18.6px;"><i style="width:2.8px;height:5.0px;border-radius:1.5px;
+      background:#fcba58;border:1.3px solid #fcba58;"></i><i style="width:2.8px;height:7.3px;border-radius:1.5px;
+      background:#fcba58;border:1.3px solid #fcba58;"></i><i style="width:2.8px;height:9.5px;border-radius:1.5px;
+      background:#fcba58;border:1.3px solid #fcba58;"></i><i style="width:2.8px;height:11.8px;border-radius:1.5px;
+      background:#fcba58;border:1.3px solid #fcba58;"></i><i style="width:2.8px;height:14.1px;border-radius:1.5px;
+      background:#fcba58;border:1.3px solid #fcba58;"></i><i style="width:2.8px;height:16.3px;border-radius:1.5px;
+      background:#fcba58;border:1.3px solid #fcba58;"></i><i style="width:2.8px;height:18.6px;border-radius:1.5px;
+      background:#fcba58;border:1.3px solid #fcba58;"></i></div>
+  </div>
+        <div style="width:62px;height:62px;position:relative;display:grid;place-items:center;">
+    <svg width="62" height="62" viewBox="0 0 62 62" style="position:absolute;inset:0">
+      <path d="M8.06 0 H53.94 L62 8.06 V53.94 L53.94 62 H8.06 L0 53.94 V8.06 Z" fill="#2c2a28" stroke="#4c463e" stroke-width="1.6"/></svg>
+    <div style="position:relative;display:flex;align-items:flex-end;gap:1.7px;height:18.6px;"><i style="width:2.8px;height:5.0px;border-radius:1.5px;
+      background:#4c463e;border:1.3px solid #4c463e;"></i><i style="width:2.8px;height:7.3px;border-radius:1.5px;
+      background:#4c463e;border:1.3px solid #4c463e;"></i><i style="width:2.8px;height:9.5px;border-radius:1.5px;
+      background:#4c463e;border:1.3px solid #4c463e;"></i><i style="width:2.8px;height:11.8px;border-radius:1.5px;
+      background:#4c463e;border:1.3px solid #4c463e;"></i><i style="width:2.8px;height:14.1px;border-radius:1.5px;
+      background:transparent;border:1.3px solid #4c463e;"></i><i style="width:2.8px;height:16.3px;border-radius:1.5px;
+      background:transparent;border:1.3px solid #4c463e;"></i><i style="width:2.8px;height:18.6px;border-radius:1.5px;
+      background:transparent;border:1.3px solid #4c463e;"></i></div>
+  </div>
+        <div class="c g8" style="flex:1;">
+          <div class="xs">已解锁 · 实心描边</div>
+          <div class="xs">未解锁 · 轮廓色</div>
+        </div>
+      </div></div>
+          <div class="sm">台阶旋转 45° 得到缺角八边形，内部仍是上升柱 —— 与主母题同源。</div>
+        </div>
+      </div>
+
+      <!-- why + rules -->
+      <div class="c g20" style="flex:1 1 auto;">
+        <div class="panel c g16">
+          <div class="sec">为什么是台阶</div>
+          <div class="r g12 ai">
+            <div class="mono" style="font-size:11px;color:#fcba58;width:16px;padding-top:2px;">01</div>
+            <div><div class="h3" style="font-size:14px;">语义直给</div><div class="sm" style="margin-top:3px;">圆环只说「多少」，台阶说「下一级在哪」。等级与 XP 是本应用的主循环，形状应当承载方向。</div></div>
+          </div><div class="r g12 ai">
+            <div class="mono" style="font-size:11px;color:#fcba58;width:16px;padding-top:2px;">02</div>
+            <div><div class="h3" style="font-size:14px;">一个形状，三个尺度</div><div class="sm" style="margin-top:3px;">12px 图标 / 32px 卡片 / 98px 等级图共用同一几何，不需要第二套图形语言。</div></div>
+          </div><div class="r g12 ai">
+            <div class="mono" style="font-size:11px;color:#fcba58;width:16px;padding-top:2px;">03</div>
+            <div><div class="h3" style="font-size:14px;">空态仍有叙事</div><div class="sm" style="margin-top:3px;">零进度时高度差仍在，视觉上已经「往上走」——新用户第一屏不会是一块死板空白。</div></div>
+          </div>
+        </div>
+
+        <div class="panel c g12">
+          <div class="sec">克制规则</div>
+          <div class="r g10 ai"><div style="width:5px;height:5px;border-radius:99px;background:#918C85;margin-top:8px;flex:0 0 auto;"></div>
+            <div class="sm">每屏最多 1 处主阶梯，避免同一隐喻重复竞争注意力。</div></div><div class="r g10 ai"><div style="width:5px;height:5px;border-radius:99px;background:#918C85;margin-top:8px;flex:0 0 auto;"></div>
+            <div class="sm">阶梯只表达进度或等级，不做装饰性分隔线。</div></div><div class="r g10 ai"><div style="width:5px;height:5px;border-radius:99px;background:#918C85;margin-top:8px;flex:0 0 auto;"></div>
+            <div class="sm">未达成段用 outline-variant，不用低透明度主色 —— 深色下更干净。</div></div><div class="r g10 ai"><div style="width:5px;height:5px;border-radius:99px;background:#918C85;margin-top:8px;flex:0 0 auto;"></div>
+            <div class="sm">数字一律 tabular-nums，位数变化时不做左右跳动。</div></div>
+        </div>
+      </div>
+
+      <!-- mechanics -->
+      <div class="panel c g16" style="flex:0 0 500px;">
+        <div class="sec">XP → 等级 → 段位（真实规则）</div>
+        <div class="c g8" style="background:#101010;border-radius:14px;padding:14px 16px;">
+          <div class="mono" style="font-size:13px;color:#fcba58;">level = floor( sqrt(xp / 100) ) + 1</div>
+          <div class="xs">等级阈值因此为平方序列：每级所需 XP 递增，越往上越慢 —— 台阶高度差就是这个手感。</div>
+        </div>
+        <div class="c g0">
+          <div class="r ac g12" style="padding:8px 0;border-top:1px solid transparent;">
+              <div class="mono" style="width:26px;font-size:11px;color:#918C85;font-weight:600;">I</div>
+              <div class="h3" style="flex:1;font-size:13px;color:#EDEAE7;font-weight:500;">Initiate</div>
+              <div class="mono sm" style="color:#A8A29B;">0 XP</div>
+              <div style="width:44px;"></div>
+            </div><div class="r ac g12" style="padding:8px 0;border-top:1px solid #262523;">
+              <div class="mono" style="width:26px;font-size:11px;color:#918C85;font-weight:600;">II</div>
+              <div class="h3" style="flex:1;font-size:13px;color:#EDEAE7;font-weight:500;">Foundation</div>
+              <div class="mono sm" style="color:#A8A29B;">100 XP</div>
+              <div style="width:44px;"></div>
+            </div><div class="r ac g12" style="padding:8px 0;border-top:1px solid #262523;">
+              <div class="mono" style="width:26px;font-size:11px;color:#fcba58;font-weight:600;">III</div>
+              <div class="h3" style="flex:1;font-size:13px;color:#EDEAE7;font-weight:700;">Climber</div>
+              <div class="mono sm" style="color:#A8A29B;">400 XP</div>
+              <div class="tag" style="background:rgba(252,186,88,0.16);color:#fcba58;">当前</div>
+            </div><div class="r ac g12" style="padding:8px 0;border-top:1px solid #262523;">
+              <div class="mono" style="width:26px;font-size:11px;color:#918C85;font-weight:600;">IV</div>
+              <div class="h3" style="flex:1;font-size:13px;color:#A8A29B;font-weight:500;">Ascender</div>
+              <div class="mono sm" style="color:#918C85;">900 XP</div>
+              <div style="width:44px;"></div>
+            </div><div class="r ac g12" style="padding:8px 0;border-top:1px solid #262523;">
+              <div class="mono" style="width:26px;font-size:11px;color:#918C85;font-weight:600;">V</div>
+              <div class="h3" style="flex:1;font-size:13px;color:#A8A29B;font-weight:500;">Vanguard</div>
+              <div class="mono sm" style="color:#918C85;">1,600 XP</div>
+              <div style="width:44px;"></div>
+            </div><div class="r ac g12" style="padding:8px 0;border-top:1px solid #262523;">
+              <div class="mono" style="width:26px;font-size:11px;color:#918C85;font-weight:600;">VI</div>
+              <div class="h3" style="flex:1;font-size:13px;color:#A8A29B;font-weight:500;">Titan</div>
+              <div class="mono sm" style="color:#918C85;">2,500 XP</div>
+              <div style="width:44px;"></div>
+            </div><div class="r ac g12" style="padding:8px 0;border-top:1px solid #262523;">
+              <div class="mono" style="width:26px;font-size:11px;color:#918C85;font-weight:600;">VII</div>
+              <div class="h3" style="flex:1;font-size:13px;color:#A8A29B;font-weight:500;">Apex</div>
+              <div class="mono sm" style="color:#918C85;">3,600 XP</div>
+              <div style="width:44px;"></div>
+            </div>
+        </div>
+        <div class="r g14" style="padding-top:4px;">
+          <div class="c" style="flex:1;background:#101010;border-radius:12px;padding:11px 12px;">
+            <div class="mono" style="font-family:'Space Grotesk';font-size:20px;font-weight:700;color:#EDEAE7;">30</div>
+            <div class="xs" style="margin-top:1px;">单次上限 XP</div>
+          </div><div class="c" style="flex:1;background:#101010;border-radius:12px;padding:11px 12px;">
+            <div class="mono" style="font-family:'Space Grotesk';font-size:20px;font-weight:700;color:#EDEAE7;">60</div>
+            <div class="xs" style="margin-top:1px;">每日上限 XP</div>
+          </div><div class="c" style="flex:1;background:#101010;border-radius:12px;padding:11px 12px;">
+            <div class="mono" style="font-family:'Space Grotesk';font-size:20px;font-weight:700;color:#EDEAE7;">300</div>
+            <div class="xs" style="margin-top:1px;">每周上限 XP</div>
+          </div>
+        </div>
+        <div class="xs">上限来自代码实现，设计稿不虚构更高的数值。</div>
+      </div>
+    </div>
+
+    <!-- three concepts -->
+    <div class="r g20" style="margin-top:24px;">
+      <div class="panel c g14" style="flex:1;">
+          <div class="r bw ac">
+            <div class="r ac g10">
+              <div style="width:30px;height:30px;border-radius:10px;background:#fcba58;"></div>
+              <div class="h2" style="font-size:18px;">力量</div>
+              <div class="xs" style="letter-spacing:1.2px;">STRENGTH</div>
+            </div>
+            <div class="tag" style="background:rgba(252,186,88,0.16);color:#fcba58;">默认</div>
+          </div>
+          <div class="sm">金铜 · 奖牌与铸铁的重量感</div>
+          <div class="r g6">
+            <div style="flex:1;height:26px;border-radius:7px;background:#fcba58;"></div><div style="flex:1;height:26px;border-radius:7px;background:#624000;"></div><div style="flex:1;height:26px;border-radius:7px;background:#ddc2a1;"></div><div style="flex:1;height:26px;border-radius:7px;background:#a9ccdc;"></div><div style="flex:1;height:26px;border-radius:7px;background:#2c2a28;"></div><div style="flex:1;height:26px;border-radius:7px;background:#825500;"></div>
+          </div>
+          <div class="r bw"><div class="xs">seed #9E6B10</div><div class="xs">hue 75</div></div>
+        </div><div class="panel c g14" style="flex:1;">
+          <div class="r bw ac">
+            <div class="r ac g10">
+              <div style="width:30px;height:30px;border-radius:10px;background:#96d68f;"></div>
+              <div class="h2" style="font-size:18px;">成长</div>
+              <div class="xs" style="letter-spacing:1.2px;">PROGRESS</div>
+            </div>
+            
+          </div>
+          <div class="sm">生长绿 · 强调过程与累积</div>
+          <div class="r g6">
+            <div style="flex:1;height:26px;border-radius:7px;background:#96d68f;"></div><div style="flex:1;height:26px;border-radius:7px;background:#14521a;"></div><div style="flex:1;height:26px;border-radius:7px;background:#baccb3;"></div><div style="flex:1;height:26px;border-radius:7px;background:#a5ced3;"></div><div style="flex:1;height:26px;border-radius:7px;background:#2a2a29;"></div><div style="flex:1;height:26px;border-radius:7px;background:#2f6b30;"></div>
+          </div>
+          <div class="r bw"><div class="xs">seed #2E7D32</div><div class="xs">hue 146</div></div>
+        </div><div class="panel c g14" style="flex:1;">
+          <div class="r bw ac">
+            <div class="r ac g10">
+              <div style="width:30px;height:30px;border-radius:10px;background:#a7c8ff;"></div>
+              <div class="h2" style="font-size:18px;">自律</div>
+              <div class="xs" style="letter-spacing:1.2px;">DISCIPLINE</div>
+            </div>
+            
+          </div>
+          <div class="sm">钢青 · 克制、冷静、每日到位</div>
+          <div class="r g6">
+            <div style="flex:1;height:26px;border-radius:7px;background:#a7c8ff;"></div><div style="flex:1;height:26px;border-radius:7px;background:#084785;"></div><div style="flex:1;height:26px;border-radius:7px;background:#bdc7dc;"></div><div style="flex:1;height:26px;border-radius:7px;background:#efb9be;"></div><div style="flex:1;height:26px;border-radius:7px;background:#2a2a2b;"></div><div style="flex:1;height:26px;border-radius:7px;background:#2e5f9e;"></div>
+          </div>
+          <div class="r bw"><div class="xs">seed #1F5FA8</div><div class="xs">hue 260</div></div>
+        </div>
+    </div>
+
+    <!-- type + icons -->
+    <div class="r g20" style="margin-top:20px;">
+      <div class="panel c g14" style="flex:1 1 58%;">
+        <div class="bw r ac"><div class="sec">字体</div><div class="xs">Space Grotesk / Inter · 中文回退 PingFang SC</div></div>
+        <div class="r g24 ai" style="align-items:baseline;">
+          <div style="font-family:'Space Grotesk';font-weight:700;font-size:54px;letter-spacing:-2.4px;line-height:56px;">82.5</div>
+          <div class="c">
+            <div class="xs">标题与数字 · Space Grotesk 700</div>
+            <div class="xs">等宽数字 · tabular-nums</div>
+          </div>
+        </div>
+        <div style="font-size:15px;line-height:23px;color:#EDEAE7;">从记录看，你在 80kg 完成 8 次，82.5kg 两次都是 6 次 —— 建议先把次数补满。</div>
+        <div class="xs">正文 · Inter 400 / 中文 PingFang SC · 行高 1.5</div>
+      </div>
+      <div class="panel c g16" style="flex:1 1 42%;">
+        <div class="bw r ac"><div class="sec">图标</div><div class="xs">24 栅格 · 2px 描边 · 圆头</div></div>
+        <div class="r g14 ac" style="flex-wrap:wrap;">
+          <div style="width:38px;height:38px;border-radius:11px;background:#1D1D1C;display:grid;place-items:center;
+            color:#A8A29B;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></div><div style="width:38px;height:38px;border-radius:11px;background:#1D1D1C;display:grid;place-items:center;
+            color:#fcba58;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4v-5h4v-5h4V5h4"/></svg></div><div style="width:38px;height:38px;border-radius:11px;background:#1D1D1C;display:grid;place-items:center;
+            color:#A8A29B;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></div><div style="width:38px;height:38px;border-radius:11px;background:#1D1D1C;display:grid;place-items:center;
+            color:#A8A29B;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/></svg></div><div style="width:38px;height:38px;border-radius:11px;background:#1D1D1C;display:grid;place-items:center;
+            color:#A8A29B;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c1-3.6 3.9-5.5 7.5-5.5s6.5 1.9 7.5 5.5"/></svg></div><div style="width:38px;height:38px;border-radius:11px;background:#1D1D1C;display:grid;place-items:center;
+            color:#A8A29B;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.4 3.1 5 5.7 5 8.6a5 5 0 01-10 0C7 9 8.4 7 10 5.6c.6 2 1.4 2.6 2 2.6.5 0 .3-2.4 0-5.2z"/></svg></div><div style="width:38px;height:38px;border-radius:11px;background:#1D1D1C;display:grid;place-items:center;
+            color:#A8A29B;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v4.5a5 5 0 01-10 0z"/><path d="M7 5.5H4v1.8a3 3 0 003 3M17 5.5h3v1.8a3 3 0 01-3 3"/><path d="M10 18h4M12 13.5V18M9 21h6"/></svg></div><div style="width:38px;height:38px;border-radius:11px;background:#1D1D1C;display:grid;place-items:center;
+            color:#A8A29B;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4.2l2.6 1.6M9 2.6h6"/></svg></div><div style="width:38px;height:38px;border-radius:11px;background:#1D1D1C;display:grid;place-items:center;
+            color:#A8A29B;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.6v5.2c0 4.3-2.8 7.5-7 9.2-4.2-1.7-7-4.9-7-9.2V5.6z"/></svg></div><div style="width:38px;height:38px;border-radius:11px;background:#1D1D1C;display:grid;place-items:center;
+            color:#A8A29B;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5.5-5.5 3.6 3.6L21 6.5"/><path d="M15.4 6.5H21v5.6"/></svg></div>
+        </div>
+        <div class="xs">底部导航 5 项：训练 / 等级 / 教练 / 洞察 / 我的</div>
+      </div>
+    </div>
+  </div></body></html>

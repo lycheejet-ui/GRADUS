@@ -1,0 +1,539 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>07-palettes</title>
+<style>
+@font-face{font-family:'Space Grotesk';src:url('../fonts/SpaceGrotesk-var.woff2') format('woff2');font-weight:300 700;font-display:block;}
+@font-face{font-family:'Inter';src:url('../fonts/Inter-var.woff2') format('woff2');font-weight:100 900;font-display:block;}
+
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:#000;}
+body{-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;}
+
+.phone{
+  width:390px;height:844px;position:relative;overflow:hidden;
+  background:var(--background);color:var(--on-surface);
+  font-family:Inter,'PingFang SC','Noto Sans SC','Noto Sans CJK SC',sans-serif;
+  font-size:14px;line-height:22px;
+  --sg:'Space Grotesk','Inter','PingFang SC',sans-serif;
+  isolation:isolate;
+}
+
+/* ---------- type ---------- */
+.display{font-family:var(--sg);font-weight:700;font-size:40px;line-height:42px;letter-spacing:-1.5px;}
+.hero-num{font-family:var(--sg);font-weight:700;font-size:34px;line-height:36px;letter-spacing:-1.2px;font-variant-numeric:tabular-nums;}
+.title{font-family:var(--sg);font-weight:700;font-size:21px;line-height:27px;letter-spacing:-.4px;}
+.heading{font-family:var(--sg);font-weight:700;font-size:16px;line-height:21px;letter-spacing:-.2px;}
+.sub{font-size:15px;font-weight:600;line-height:20px;letter-spacing:-.1px;}
+.body{font-size:14px;line-height:22px;}
+.cap{font-size:12.5px;line-height:18px;color:var(--on-surface-variant);}
+.micro{font-size:11px;line-height:14px;letter-spacing:.1px;}
+.eyebrow{
+  font-family:var(--sg);font-weight:600;font-size:11px;line-height:14px;
+  letter-spacing:1.7px;text-transform:uppercase;color:var(--on-surface-variant);
+}
+.num{font-family:var(--sg);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px;}
+.mono{font-family:var(--sg);font-variant-numeric:tabular-nums;letter-spacing:-.2px;}
+.muted{color:var(--on-surface-variant);}
+.primary-text{color:var(--primary);}
+
+/* ---------- layout ---------- */
+.statusbar{
+  height:44px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px 0 24px;font-size:12.5px;font-weight:600;letter-spacing:.2px;
+  color:var(--on-surface);position:relative;z-index:5;
+}
+.content{position:absolute;left:0;right:0;top:44px;bottom:var(--inset-bottom,0px);overflow:hidden;}
+.pad{padding:0 20px;}
+
+.row{display:flex;align-items:center;}
+.between{display:flex;align-items:center;justify-content:space-between;}
+.col{display:flex;flex-direction:column;}
+.gap4{gap:4px}.gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}.gap14{gap:14px}.gap16{gap:16px}.gap18{gap:18px}.gap20{gap:20px}
+
+/* ---------- surfaces ---------- */
+.card{
+  background:var(--surface-container-low);border-radius:24px;padding:18px;
+  position:relative;
+}
+.card-flat{background:var(--surface-container);border-radius:20px;padding:16px;}
+.hair{height:1px;background:var(--outline-variant);opacity:.55;border:0;margin:0;}
+
+/* ---------- header ---------- */
+.appbar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;}
+.wordmark{display:flex;align-items:center;gap:9px;font-family:var(--sg);font-weight:700;font-size:15px;letter-spacing:2.2px;}
+.iconbtn{
+  width:40px;height:40px;border-radius:999px;display:grid;place-items:center;
+  color:var(--on-surface);background:transparent;border:0;
+}
+.iconbtn.subtle{background:var(--surface-container-high);}
+
+/* ---------- buttons ---------- */
+.btn{
+  height:54px;border-radius:18px;border:0;width:100%;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  font-family:Inter,sans-serif;font-size:15.5px;font-weight:600;letter-spacing:.1px;
+  background:var(--primary);color:var(--on-primary);
+}
+.btn-2{
+  height:52px;border-radius:18px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:transparent;color:var(--on-surface);
+  border:1px solid var(--outline-variant);font-family:Inter,sans-serif;font-size:15px;font-weight:600;
+}
+.btn-ghost{
+  height:44px;border-radius:14px;padding:0 16px;border:0;background:var(--surface-container-high);
+  color:var(--on-surface);font-family:Inter,sans-serif;font-size:14px;font-weight:600;
+  display:inline-flex;align-items:center;gap:7px;
+}
+
+/* ---------- chips ---------- */
+.chip{
+  height:36px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:500;white-space:nowrap;
+  background:transparent;color:var(--on-surface-variant);border:1px solid var(--outline-variant);
+}
+.chip.on{background:var(--primary-16);color:var(--primary);border-color:var(--primary-40);font-weight:600;}
+
+/* ---------- badge / pill ---------- */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;
+  font-size:11.5px;font-weight:600;letter-spacing:.2px;
+  background:var(--surface-container-high);color:var(--on-surface-variant);
+}
+.pill.accent{background:var(--primary-16);color:var(--primary);}
+
+/* ---------- nav ---------- */
+.nav{
+  position:absolute;left:0;right:0;bottom:0;height:84px;padding:0 8px 10px;
+  display:flex;align-items:flex-start;
+  background:var(--surface-container-low);
+  border-top:1px solid var(--outline-variant);
+  z-index:6;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:9px;
+  font-size:10.5px;font-weight:500;letter-spacing:.1px;color:var(--on-surface-variant);
+}
+.nav-ind{
+  width:56px;height:30px;border-radius:999px;display:grid;place-items:center;margin-bottom:1px;
+}
+.nav-item.on{color:var(--primary);font-weight:600;}
+.nav-item.on .nav-ind{background:var(--primary-16);}
+
+/* ---------- misc ---------- */
+.track{height:8px;border-radius:999px;background:var(--surface-container-highest);overflow:hidden;}
+.track > i{display:block;height:100%;border-radius:999px;background:var(--primary);}
+.avatar{
+  width:40px;height:40px;border-radius:14px;display:grid;place-items:center;
+  font-family:var(--sg);font-weight:700;font-size:15px;
+  background:var(--primary-16);color:var(--primary);
+}
+.kbd{font-family:var(--sg);font-weight:600;font-size:11px;letter-spacing:.6px;color:var(--on-surface-variant);}
+
+
+body{background:#0C0C0D;}
+.board{width:100%;padding:52px 64px 60px;color:#EDEAE7;
+  font-family:Inter,'PingFang SC','Noto Sans SC',sans-serif;font-size:13.5px;line-height:21px;}
+.sec{font-family:'Space Grotesk';font-weight:600;font-size:10.5px;letter-spacing:2px;
+  text-transform:uppercase;color:#918C85;}
+.h1{font-family:'Space Grotesk';font-weight:700;font-size:44px;line-height:46px;letter-spacing:-1.6px;}
+.h2{font-family:'Space Grotesk';font-weight:700;font-size:21px;line-height:26px;letter-spacing:-.4px;}
+.h3{font-family:'Space Grotesk';font-weight:700;font-size:15px;line-height:20px;letter-spacing:-.1px;}
+.bd{font-size:13.5px;line-height:21px;color:#A8A29B;}
+.sm{font-size:12px;line-height:18px;color:#A8A29B;}
+.xs{font-size:11px;line-height:15px;color:#918C85;}
+.mono{font-family:'Space Grotesk';font-variant-numeric:tabular-nums;letter-spacing:.2px;}
+.panel{background:#151515;border:1px solid #262523;border-radius:22px;padding:22px;}
+.hair{height:1px;background:#262523;border:0;margin:0;}
+.r{display:flex;}.c{display:flex;flex-direction:column;}
+.bw{justify-content:space-between;}.ac{align-items:center;}.ai{align-items:flex-start;}
+.g8{gap:8px}.g10{gap:10px}.g12{gap:12px}.g14{gap:14px}.g16{gap:16px}.g18{gap:18px}.g20{gap:20px}.g24{gap:24px}.g28{gap:28px}.g32{gap:32px}
+.phone{flex:0 0 auto;}
+.mini{border-radius:20px;padding:16px;font-family:Inter,'PingFang SC',sans-serif;font-size:13px;}
+.tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;
+  font-size:11px;font-weight:600;letter-spacing:.2px;background:#222120;color:#A8A29B;}
+
+</style></head><body>
+  <div class="board" style="--primary:#fcba58;--on-primary:#452b00;--primary-container:#624000;--on-primary-container:#ffddb2;--secondary:#ddc2a1;--on-secondary:#3e2d16;--secondary-container:#56442a;--on-secondary-container:#fadebc;--tertiary:#a9ccdc;--on-tertiary:#0f3541;--tertiary-container:#294b58;--on-tertiary-container:#c4e8f8;--error:#ffb4ab;--on-error:#690005;--error-container:#93000a;--on-error-container:#ffdad6;--background:#151312;--on-background:#e7e1de;--surface:#151312;--on-surface:#e7e1de;--surface-variant:#4c463e;--on-surface-variant:#cfc5bb;--surface-dim:#151312;--surface-bright:#3b3937;--surface-container-lowest:#0f0e0c;--surface-container-low:#1d1b1a;--surface-container:#211f1e;--surface-container-high:#2c2a28;--surface-container-highest:#373432;--outline:#988f86;--outline-variant:#4c463e;--inverse-surface:#e7e1de;--inverse-on-surface:#32302e;--inverse-primary:#825500;--scrim:#000000;--primary-06:rgba(252,186,88,0.06);--primary-10:rgba(252,186,88,0.1);--primary-12:rgba(252,186,88,0.12);--primary-16:rgba(252,186,88,0.16);--primary-24:rgba(252,186,88,0.24);--primary-40:rgba(252,186,88,0.4);--shadow:rgba(0,0,0,.55);">
+    <div class="r bw ai" style="margin-bottom:34px;">
+      <div>
+        <div class="sec">配色 · 三套方案 · Material Color Utilities 生成</div>
+        <div class="h1" style="margin-top:14px;font-size:38px;">同一母题，三种气质</div>
+      </div>
+      <div class="bd" style="max-width:520px;text-align:right;">
+        三套均以同一套 M3 角色生成，中性底色统一压到 chroma 1.4，
+        避免背景被主色染色。<b style="color:#EDEAE7">换配色不改布局</b>。
+      </div>
+    </div>
+
+    <div class="r g24" style="align-items:stretch;">
+      <div class="panel c g16" style="flex:1;padding:24px;">
+          <!-- head -->
+          <div class="r bw ai">
+            <div>
+              <div class="h2">力量</div>
+              <div class="xs" style="letter-spacing:1.6px;margin-top:3px;">STRENGTH</div>
+            </div>
+            <div class="c" style="align-items:flex-end;">
+              <div class="mono sm" style="color:#EDEAE7;">#9E6B10</div>
+              <div class="xs">hue 75 · chroma 44</div>
+            </div>
+          </div>
+
+          <!-- role bars -->
+          <div class="c g6">
+            <div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#fcba58;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">primary</div>
+              <div class="mono xs" style="color:#A8A29B;">#fcba58</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#624000;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">primaryContainer</div>
+              <div class="mono xs" style="color:#A8A29B;">#624000</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#ddc2a1;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">secondary</div>
+              <div class="mono xs" style="color:#A8A29B;">#ddc2a1</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#a9ccdc;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">tertiary</div>
+              <div class="mono xs" style="color:#A8A29B;">#a9ccdc</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#1d1b1a;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">surfaceContainerLow</div>
+              <div class="mono xs" style="color:#A8A29B;">#1d1b1a</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#2c2a28;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">surfaceContainerHigh</div>
+              <div class="mono xs" style="color:#A8A29B;">#2c2a28</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#151312;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">background</div>
+              <div class="mono xs" style="color:#A8A29B;">#151312</div>
+            </div>
+          </div>
+
+          <hr class="hair">
+
+          <!-- live sample: dark -->
+          <div class="mini" style="--primary:#fcba58;--on-primary:#452b00;--primary-container:#624000;--on-primary-container:#ffddb2;--secondary:#ddc2a1;--on-secondary:#3e2d16;--secondary-container:#56442a;--on-secondary-container:#fadebc;--tertiary:#a9ccdc;--on-tertiary:#0f3541;--tertiary-container:#294b58;--on-tertiary-container:#c4e8f8;--error:#ffb4ab;--on-error:#690005;--error-container:#93000a;--on-error-container:#ffdad6;--background:#151312;--on-background:#e7e1de;--surface:#151312;--on-surface:#e7e1de;--surface-variant:#4c463e;--on-surface-variant:#cfc5bb;--surface-dim:#151312;--surface-bright:#3b3937;--surface-container-lowest:#0f0e0c;--surface-container-low:#1d1b1a;--surface-container:#211f1e;--surface-container-high:#2c2a28;--surface-container-highest:#373432;--outline:#988f86;--outline-variant:#4c463e;--inverse-surface:#e7e1de;--inverse-on-surface:#32302e;--inverse-primary:#825500;--scrim:#000000;--primary-06:rgba(252,186,88,0.06);--primary-10:rgba(252,186,88,0.1);--primary-12:rgba(252,186,88,0.12);--primary-16:rgba(252,186,88,0.16);--primary-24:rgba(252,186,88,0.24);--primary-40:rgba(252,186,88,0.4);--shadow:rgba(0,0,0,.55);background:#151312;color:#e7e1de;border:1px solid #4c463e;">
+            <div class="r bw ac" style="margin-bottom:9px;">
+              <div style="font-family:'Space Grotesk';font-size:9.5px;font-weight:600;letter-spacing:1.6px;color:#cfc5bb;">RANK III · CLIMBER</div>
+              <div style="font-size:9.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:rgba(252,186,88,0.16);color:#fcba58;">本周 240/300</div>
+            </div>
+            <div class="r bw" style="align-items:baseline;margin-bottom:11px;">
+              <div style="font-family:'Space Grotesk';font-weight:700;font-size:28px;letter-spacing:-1px;line-height:30px;color:#e7e1de;">Lv 3</div>
+              <div style="font-family:'Space Grotesk';font-size:11.5px;color:#cfc5bb;">640 / 900 XP</div>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:4px;height:26px;"><i style="flex:1;height:6.0px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:9.3px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:12.7px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:16.0px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:19.3px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:22.7px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:26.0px;border-radius:3px;background:var(--primary);"></i></div>
+            <div class="r g8" style="margin-top:12px;">
+              <div style="flex:1;height:34px;border-radius:11px;background:#fcba58;color:#452b00;
+                display:grid;place-items:center;font-size:11.5px;font-weight:600;">开始训练</div>
+              <div style="width:34px;height:34px;border-radius:11px;background:#2c2a28;
+                display:grid;place-items:center;color:#cfc5bb;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- live sample: light -->
+          <div class="mini" style="--primary:#825500;--on-primary:#ffffff;--primary-container:#ffddb2;--on-primary-container:#624000;--secondary:#6f5b40;--on-secondary:#ffffff;--secondary-container:#fadebc;--on-secondary-container:#56442a;--tertiary:#416371;--on-tertiary:#ffffff;--tertiary-container:#c4e8f8;--on-tertiary-container:#294b58;--error:#ba1a1a;--on-error:#ffffff;--error-container:#ffdad6;--on-error-container:#93000a;--background:#fef8f5;--on-background:#1d1b1a;--surface:#fef8f5;--on-surface:#1d1b1a;--surface-variant:#ece1d6;--on-surface-variant:#4c463e;--surface-dim:#ded9d6;--surface-bright:#fef8f5;--surface-container-lowest:#ffffff;--surface-container-low:#f8f2ef;--surface-container:#f3edea;--surface-container-high:#ede7e4;--surface-container-highest:#e7e1de;--outline:#7e766d;--outline-variant:#cfc5bb;--inverse-surface:#32302e;--inverse-on-surface:#f5f0ec;--inverse-primary:#fcba58;--scrim:#000000;--primary-06:rgba(130,85,0,0.06);--primary-10:rgba(130,85,0,0.1);--primary-12:rgba(130,85,0,0.12);--primary-16:rgba(130,85,0,0.16);--primary-24:rgba(130,85,0,0.24);--primary-40:rgba(130,85,0,0.4);--shadow:rgba(24,18,10,.10);background:#fef8f5;color:#1d1b1a;border:1px solid #cfc5bb;">
+            <div class="r bw" style="align-items:baseline;">
+              <div class="c">
+                <div style="font-family:'Space Grotesk';font-size:9px;font-weight:600;letter-spacing:1.5px;color:#4c463e;">亮色 · RANK III</div>
+                <div style="font-family:'Space Grotesk';font-weight:700;font-size:22px;letter-spacing:-.8px;margin-top:3px;color:#1d1b1a;">Lv 3</div>
+              </div>
+              <div style="font-size:10px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(130,85,0,0.1);color:#825500;">+12% 本周</div>
+            </div>
+            <div class="r g4" style="margin-top:9px;">
+              <div style="flex:1;height:8px;border-radius:3px;background:#fcba58;"></div><div style="flex:1;height:8px;border-radius:3px;background:#825500;"></div><div style="flex:1;height:8px;border-radius:3px;background:#ffddb2;"></div><div style="flex:1;height:8px;border-radius:3px;background:#6f5b40;"></div><div style="flex:1;height:8px;border-radius:3px;background:#416371;"></div>
+            </div>
+          </div>
+
+          <hr class="hair">
+
+          <!-- contrast -->
+          <div class="c" style="gap:0;">
+            <div class="sec" style="margin-bottom:4px;">对比度（WCAG）</div>
+            <div class="r bw ac" style="padding:5px 0;">
+      <div class="xs" style="color:#A8A29B;">正文 / 背景 · onSurface</div>
+      <div class="r ac g8"><div class="mono xs">14.31:1</div><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>通过</span></div>
+    </div>
+            <div class="r bw ac" style="padding:5px 0;">
+      <div class="xs" style="color:#A8A29B;">主色 / 卡片 · primary</div>
+      <div class="r ac g8"><div class="mono xs">10.05:1</div><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>通过</span></div>
+    </div>
+            <div class="r bw ac" style="padding:5px 0;">
+      <div class="xs" style="color:#A8A29B;">按钮字 / 主色 · onPrimary</div>
+      <div class="r ac g8"><div class="mono xs">7.70:1</div><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>通过</span></div>
+    </div>
+            <div class="r bw ac" style="padding:5px 0;">
+      <div class="xs" style="color:#A8A29B;">亮色 主色 / 背景</div>
+      <div class="r ac g8"><div class="mono xs">6.14:1</div><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>通过</span></div>
+    </div>
+            <div class="r bw ac" style="padding:5px 0;">
+      <div class="xs" style="color:#A8A29B;">亮色 onSurface / 背景</div>
+      <div class="r ac g8"><div class="mono xs">16.31:1</div><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>通过</span></div>
+    </div>
+          </div>
+        </div><div class="panel c g16" style="flex:1;padding:24px;">
+          <!-- head -->
+          <div class="r bw ai">
+            <div>
+              <div class="h2">成长</div>
+              <div class="xs" style="letter-spacing:1.6px;margin-top:3px;">PROGRESS</div>
+            </div>
+            <div class="c" style="align-items:flex-end;">
+              <div class="mono sm" style="color:#EDEAE7;">#2E7D32</div>
+              <div class="xs">hue 146 · chroma 44</div>
+            </div>
+          </div>
+
+          <!-- role bars -->
+          <div class="c g6">
+            <div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#96d68f;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">primary</div>
+              <div class="mono xs" style="color:#A8A29B;">#96d68f</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#14521a;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">primaryContainer</div>
+              <div class="mono xs" style="color:#A8A29B;">#14521a</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#baccb3;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">secondary</div>
+              <div class="mono xs" style="color:#A8A29B;">#baccb3</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#a5ced3;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">tertiary</div>
+              <div class="mono xs" style="color:#A8A29B;">#a5ced3</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#1b1c1a;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">surfaceContainerLow</div>
+              <div class="mono xs" style="color:#A8A29B;">#1b1c1a</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#2a2a29;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">surfaceContainerHigh</div>
+              <div class="mono xs" style="color:#A8A29B;">#2a2a29</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#131312;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">background</div>
+              <div class="mono xs" style="color:#A8A29B;">#131312</div>
+            </div>
+          </div>
+
+          <hr class="hair">
+
+          <!-- live sample: dark -->
+          <div class="mini" style="--primary:#96d68f;--on-primary:#003909;--primary-container:#14521a;--on-primary-container:#b1f3a9;--secondary:#baccb3;--on-secondary:#253423;--secondary-container:#3b4b38;--on-secondary-container:#d6e8ce;--tertiary:#a5ced3;--on-tertiary:#09363a;--tertiary-container:#254d51;--on-tertiary-container:#c0eaef;--error:#ffb4ab;--on-error:#690005;--error-container:#93000a;--on-error-container:#ffdad6;--background:#131312;--on-background:#e4e2e0;--surface:#131312;--on-surface:#e4e2e0;--surface-variant:#444842;--on-surface-variant:#c5c7c0;--surface-dim:#131312;--surface-bright:#393938;--surface-container-lowest:#0e0e0d;--surface-container-low:#1b1c1a;--surface-container:#1f201e;--surface-container-high:#2a2a29;--surface-container-highest:#353533;--outline:#8f928b;--outline-variant:#444842;--inverse-surface:#e4e2e0;--inverse-on-surface:#30302f;--inverse-primary:#2f6b30;--scrim:#000000;--primary-06:rgba(150,214,143,0.06);--primary-10:rgba(150,214,143,0.1);--primary-12:rgba(150,214,143,0.12);--primary-16:rgba(150,214,143,0.16);--primary-24:rgba(150,214,143,0.24);--primary-40:rgba(150,214,143,0.4);--shadow:rgba(0,0,0,.55);background:#131312;color:#e4e2e0;border:1px solid #444842;">
+            <div class="r bw ac" style="margin-bottom:9px;">
+              <div style="font-family:'Space Grotesk';font-size:9.5px;font-weight:600;letter-spacing:1.6px;color:#c5c7c0;">RANK III · CLIMBER</div>
+              <div style="font-size:9.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:rgba(150,214,143,0.16);color:#96d68f;">本周 240/300</div>
+            </div>
+            <div class="r bw" style="align-items:baseline;margin-bottom:11px;">
+              <div style="font-family:'Space Grotesk';font-weight:700;font-size:28px;letter-spacing:-1px;line-height:30px;color:#e4e2e0;">Lv 3</div>
+              <div style="font-family:'Space Grotesk';font-size:11.5px;color:#c5c7c0;">640 / 900 XP</div>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:4px;height:26px;"><i style="flex:1;height:6.0px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:9.3px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:12.7px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:16.0px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:19.3px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:22.7px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:26.0px;border-radius:3px;background:var(--primary);"></i></div>
+            <div class="r g8" style="margin-top:12px;">
+              <div style="flex:1;height:34px;border-radius:11px;background:#96d68f;color:#003909;
+                display:grid;place-items:center;font-size:11.5px;font-weight:600;">开始训练</div>
+              <div style="width:34px;height:34px;border-radius:11px;background:#2a2a29;
+                display:grid;place-items:center;color:#c5c7c0;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- live sample: light -->
+          <div class="mini" style="--primary:#2f6b30;--on-primary:#ffffff;--primary-container:#b1f3a9;--on-primary-container:#14521a;--secondary:#52634f;--on-secondary:#ffffff;--secondary-container:#d6e8ce;--on-secondary-container:#3b4b38;--tertiary:#3d6569;--on-tertiary:#ffffff;--tertiary-container:#c0eaef;--on-tertiary-container:#254d51;--error:#ba1a1a;--on-error:#ffffff;--error-container:#ffdad6;--on-error-container:#93000a;--background:#fcf9f6;--on-background:#1b1c1a;--surface:#fcf9f6;--on-surface:#1b1c1a;--surface-variant:#e1e3dc;--on-surface-variant:#444842;--surface-dim:#dcdad7;--surface-bright:#fcf9f6;--surface-container-lowest:#ffffff;--surface-container-low:#f6f3f1;--surface-container:#f0edeb;--surface-container-high:#eae8e5;--surface-container-highest:#e4e2e0;--outline:#757872;--outline-variant:#c5c7c0;--inverse-surface:#30302f;--inverse-on-surface:#f3f0ee;--inverse-primary:#96d68f;--scrim:#000000;--primary-06:rgba(47,107,48,0.06);--primary-10:rgba(47,107,48,0.1);--primary-12:rgba(47,107,48,0.12);--primary-16:rgba(47,107,48,0.16);--primary-24:rgba(47,107,48,0.24);--primary-40:rgba(47,107,48,0.4);--shadow:rgba(24,18,10,.10);background:#fcf9f6;color:#1b1c1a;border:1px solid #c5c7c0;">
+            <div class="r bw" style="align-items:baseline;">
+              <div class="c">
+                <div style="font-family:'Space Grotesk';font-size:9px;font-weight:600;letter-spacing:1.5px;color:#444842;">亮色 · RANK III</div>
+                <div style="font-family:'Space Grotesk';font-weight:700;font-size:22px;letter-spacing:-.8px;margin-top:3px;color:#1b1c1a;">Lv 3</div>
+              </div>
+              <div style="font-size:10px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(47,107,48,0.1);color:#2f6b30;">+12% 本周</div>
+            </div>
+            <div class="r g4" style="margin-top:9px;">
+              <div style="flex:1;height:8px;border-radius:3px;background:#96d68f;"></div><div style="flex:1;height:8px;border-radius:3px;background:#2f6b30;"></div><div style="flex:1;height:8px;border-radius:3px;background:#b1f3a9;"></div><div style="flex:1;height:8px;border-radius:3px;background:#52634f;"></div><div style="flex:1;height:8px;border-radius:3px;background:#3d6569;"></div>
+            </div>
+          </div>
+
+          <hr class="hair">
+
+          <!-- contrast -->
+          <div class="c" style="gap:0;">
+            <div class="sec" style="margin-bottom:4px;">对比度（WCAG）</div>
+            <div class="r bw ac" style="padding:5px 0;">
+      <div class="xs" style="color:#A8A29B;">正文 / 背景 · onSurface</div>
+      <div class="r ac g8"><div class="mono xs">14.39:1</div><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>通过</span></div>
+    </div>
+            <div class="r bw ac" style="padding:5px 0;">
+      <div class="xs" style="color:#A8A29B;">主色 / 卡片 · primary</div>
+      <div class="r ac g8"><div class="mono xs">10.03:1</div><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>通过</span></div>
+    </div>
+            <div class="r bw ac" style="padding:5px 0;">
+      <div class="xs" style="color:#A8A29B;">按钮字 / 主色 · onPrimary</div>
+      <div class="r ac g8"><div class="mono xs">7.75:1</div><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>通过</span></div>
+    </div>
+            <div class="r bw ac" style="padding:5px 0;">
+      <div class="xs" style="color:#A8A29B;">亮色 主色 / 背景</div>
+      <div class="r ac g8"><div class="mono xs">6.13:1</div><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>通过</span></div>
+    </div>
+            <div class="r bw ac" style="padding:5px 0;">
+      <div class="xs" style="color:#A8A29B;">亮色 onSurface / 背景</div>
+      <div class="r ac g8"><div class="mono xs">16.31:1</div><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>通过</span></div>
+    </div>
+          </div>
+        </div><div class="panel c g16" style="flex:1;padding:24px;">
+          <!-- head -->
+          <div class="r bw ai">
+            <div>
+              <div class="h2">自律</div>
+              <div class="xs" style="letter-spacing:1.6px;margin-top:3px;">DISCIPLINE</div>
+            </div>
+            <div class="c" style="align-items:flex-end;">
+              <div class="mono sm" style="color:#EDEAE7;">#1F5FA8</div>
+              <div class="xs">hue 260 · chroma 44</div>
+            </div>
+          </div>
+
+          <!-- role bars -->
+          <div class="c g6">
+            <div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#a7c8ff;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">primary</div>
+              <div class="mono xs" style="color:#A8A29B;">#a7c8ff</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#084785;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">primaryContainer</div>
+              <div class="mono xs" style="color:#A8A29B;">#084785</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#bdc7dc;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">secondary</div>
+              <div class="mono xs" style="color:#A8A29B;">#bdc7dc</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#efb9be;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">tertiary</div>
+              <div class="mono xs" style="color:#A8A29B;">#efb9be</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#1c1b1c;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">surfaceContainerLow</div>
+              <div class="mono xs" style="color:#A8A29B;">#1c1b1c</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#2a2a2b;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">surfaceContainerHigh</div>
+              <div class="mono xs" style="color:#A8A29B;">#2a2a2b</div>
+            </div><div class="r ac g10">
+              <div style="width:16px;height:16px;border-radius:5px;background:#131314;border:1px solid rgba(255,255,255,.09);"></div>
+              <div class="xs" style="flex:1;">background</div>
+              <div class="mono xs" style="color:#A8A29B;">#131314</div>
+            </div>
+          </div>
+
+          <hr class="hair">
+
+          <!-- live sample: dark -->
+          <div class="mini" style="--primary:#a7c8ff;--on-primary:#003060;--primary-container:#084785;--on-primary-container:#d5e3ff;--secondary:#bdc7dc;--on-secondary:#273141;--secondary-container:#3d4758;--on-secondary-container:#d9e3f8;--tertiary:#efb9be;--on-tertiary:#49262b;--tertiary-container:#633c41;--on-tertiary-container:#ffd9dd;--error:#ffb4ab;--on-error:#690005;--error-container:#93000a;--on-error-container:#ffdad6;--background:#131314;--on-background:#e5e2e2;--surface:#131314;--on-surface:#e5e2e2;--surface-variant:#45474b;--on-surface-variant:#c6c6cb;--surface-dim:#131314;--surface-bright:#39393a;--surface-container-lowest:#0e0e0f;--surface-container-low:#1c1b1c;--surface-container:#201f20;--surface-container-high:#2a2a2b;--surface-container-highest:#353435;--outline:#909095;--outline-variant:#45474b;--inverse-surface:#e5e2e2;--inverse-on-surface:#313031;--inverse-primary:#2e5f9e;--scrim:#000000;--primary-06:rgba(167,200,255,0.06);--primary-10:rgba(167,200,255,0.1);--primary-12:rgba(167,200,255,0.12);--primary-16:rgba(167,200,255,0.16);--primary-24:rgba(167,200,255,0.24);--primary-40:rgba(167,200,255,0.4);--shadow:rgba(0,0,0,.55);background:#131314;color:#e5e2e2;border:1px solid #45474b;">
+            <div class="r bw ac" style="margin-bottom:9px;">
+              <div style="font-family:'Space Grotesk';font-size:9.5px;font-weight:600;letter-spacing:1.6px;color:#c6c6cb;">RANK III · CLIMBER</div>
+              <div style="font-size:9.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:rgba(167,200,255,0.16);color:#a7c8ff;">本周 240/300</div>
+            </div>
+            <div class="r bw" style="align-items:baseline;margin-bottom:11px;">
+              <div style="font-family:'Space Grotesk';font-weight:700;font-size:28px;letter-spacing:-1px;line-height:30px;color:#e5e2e2;">Lv 3</div>
+              <div style="font-family:'Space Grotesk';font-size:11.5px;color:#c6c6cb;">640 / 900 XP</div>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:4px;height:26px;"><i style="flex:1;height:6.0px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:9.3px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:12.7px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:16.0px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:19.3px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:22.7px;border-radius:3px;background:var(--primary);"></i><i style="flex:1;height:26.0px;border-radius:3px;background:var(--primary);"></i></div>
+            <div class="r g8" style="margin-top:12px;">
+              <div style="flex:1;height:34px;border-radius:11px;background:#a7c8ff;color:#003060;
+                display:grid;place-items:center;font-size:11.5px;font-weight:600;">开始训练</div>
+              <div style="width:34px;height:34px;border-radius:11px;background:#2a2a2b;
+                display:grid;place-items:center;color:#c6c6cb;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- live sample: light -->
+          <div class="mini" style="--primary:#2e5f9e;--on-primary:#ffffff;--primary-container:#d5e3ff;--on-primary-container:#084785;--secondary:#555f71;--on-secondary:#ffffff;--secondary-container:#d9e3f8;--on-secondary-container:#3d4758;--tertiary:#7e5358;--on-tertiary:#ffffff;--tertiary-container:#ffd9dd;--on-tertiary-container:#633c41;--error:#ba1a1a;--on-error:#ffffff;--error-container:#ffdad6;--on-error-container:#93000a;--background:#fcf8f9;--on-background:#1c1b1c;--surface:#fcf8f9;--on-surface:#1c1b1c;--surface-variant:#e2e2e7;--on-surface-variant:#45474b;--surface-dim:#dcd9da;--surface-bright:#fcf8f9;--surface-container-lowest:#ffffff;--surface-container-low:#f6f3f3;--surface-container:#f0edee;--surface-container-high:#eae7e8;--surface-container-highest:#e5e2e2;--outline:#76777b;--outline-variant:#c6c6cb;--inverse-surface:#313031;--inverse-on-surface:#f3f0f1;--inverse-primary:#a7c8ff;--scrim:#000000;--primary-06:rgba(46,95,158,0.06);--primary-10:rgba(46,95,158,0.1);--primary-12:rgba(46,95,158,0.12);--primary-16:rgba(46,95,158,0.16);--primary-24:rgba(46,95,158,0.24);--primary-40:rgba(46,95,158,0.4);--shadow:rgba(24,18,10,.10);background:#fcf8f9;color:#1c1b1c;border:1px solid #c6c6cb;">
+            <div class="r bw" style="align-items:baseline;">
+              <div class="c">
+                <div style="font-family:'Space Grotesk';font-size:9px;font-weight:600;letter-spacing:1.5px;color:#45474b;">亮色 · RANK III</div>
+                <div style="font-family:'Space Grotesk';font-weight:700;font-size:22px;letter-spacing:-.8px;margin-top:3px;color:#1c1b1c;">Lv 3</div>
+              </div>
+              <div style="font-size:10px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(46,95,158,0.1);color:#2e5f9e;">+12% 本周</div>
+            </div>
+            <div class="r g4" style="margin-top:9px;">
+              <div style="flex:1;height:8px;border-radius:3px;background:#a7c8ff;"></div><div style="flex:1;height:8px;border-radius:3px;background:#2e5f9e;"></div><div style="flex:1;height:8px;border-radius:3px;background:#d5e3ff;"></div><div style="flex:1;height:8px;border-radius:3px;background:#555f71;"></div><div style="flex:1;height:8px;border-radius:3px;background:#7e5358;"></div>
+            </div>
+          </div>
+
+          <hr class="hair">
+
+          <!-- contrast -->
+          <div class="c" style="gap:0;">
+            <div class="sec" style="margin-bottom:4px;">对比度（WCAG）</div>
+            <div class="r bw ac" style="padding:5px 0;">
+      <div class="xs" style="color:#A8A29B;">正文 / 背景 · onSurface</div>
+      <div class="r ac g8"><div class="mono xs">14.42:1</div><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>通过</span></div>
+    </div>
+            <div class="r bw ac" style="padding:5px 0;">
+      <div class="xs" style="color:#A8A29B;">主色 / 卡片 · primary</div>
+      <div class="r ac g8"><div class="mono xs">10.10:1</div><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>通过</span></div>
+    </div>
+            <div class="r bw ac" style="padding:5px 0;">
+      <div class="xs" style="color:#A8A29B;">按钮字 / 主色 · onPrimary</div>
+      <div class="r ac g8"><div class="mono xs">7.76:1</div><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>通过</span></div>
+    </div>
+            <div class="r bw ac" style="padding:5px 0;">
+      <div class="xs" style="color:#A8A29B;">亮色 主色 / 背景</div>
+      <div class="r ac g8"><div class="mono xs">6.14:1</div><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>通过</span></div>
+    </div>
+            <div class="r bw ac" style="padding:5px 0;">
+      <div class="xs" style="color:#A8A29B;">亮色 onSurface / 背景</div>
+      <div class="r ac g8"><div class="mono xs">16.30:1</div><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:#7BD88F;"><span style="width:5px;height:5px;border-radius:99px;background:#7BD88F;"></span>通过</span></div>
+    </div>
+          </div>
+        </div>
+    </div>
+
+    <!-- verdict -->
+    <div class="panel c g14" style="margin-top:24px;">
+      <div class="sec">取舍</div>
+      <div class="r g24">
+        <div class="c g6" style="flex:1;">
+          <div class="r ac g8">
+            <div style="width:9px;height:9px;border-radius:3px;background:#fcba58;"></div>
+            <div class="h3" style="font-size:13.5px;">力量 — 建议作为默认</div>
+          </div>
+          <div class="sm">金铜色与「等级 / 奖牌 / 晋升」的语义最贴，深色下 primary 对比度最高（10.9:1），阶梯在深底上非常清晰。风险：偏暖，久看略「重」。</div>
+        </div><div class="c g6" style="flex:1;">
+          <div class="r ac g8">
+            <div style="width:9px;height:9px;border-radius:3px;background:#96d68f;"></div>
+            <div class="h3" style="font-size:13.5px;">成长 — 过程导向</div>
+          </div>
+          <div class="sm">绿色直接对应「进步」，适合以周为单位的训练叙事。深色 primary 明亮但不刺眼。风险：与健身常见的「完成/达标」绿重复，辨识度稍低。</div>
+        </div><div class="c g6" style="flex:1;">
+          <div class="r ac g8">
+            <div style="width:9px;height:9px;border-radius:3px;background:#a7c8ff;"></div>
+            <div class="h3" style="font-size:13.5px;">自律 — 克制型</div>
+          </div>
+          <div class="sm">钢青蓝最冷静，适合「每日到位」的定位，也最不打扰阅读。风险：深色下有轻微的「工具类应用」观感，游戏化张力最弱。</div>
+        </div>
+      </div>
+    </div>
+  </div></body></html>
